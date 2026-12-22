@@ -21,3 +21,9 @@ English, Sinhala and Tamil labels live in labels.ts. Native-speaker review is we
 ## Production
 
 Vercel tracks main and runs `npm test && npm run build` before publishing dist to [GradePulse](https://gradepulse-three.vercel.app/).
+
+## Subject suggestions
+
+Type part of a name in English, Sinhala or Tamil, an abbreviation such as ICT or SFT, or a two-digit code. Tap a match or use the arrow keys and Enter. Escape keeps your own text. Suggestions are stored offline and omit subjects selected in other rows.
+
+The 64 entries follow the [Department of Examinations 2026 amended timetable](https://www.doenets.lk/images/resources/NEWS/AL_Time_Table%20_2026_Ameded_1785138793924.pdf), including separate History papers, General English and the Common General Test. Sinhala and Tamil labels are app translations. The calculator treats every entry as a practice score.

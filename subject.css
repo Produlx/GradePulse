@@ -1,0 +1,46 @@
+.subject {
+  position: relative;
+  min-width: 0;
+  grid-column: 1/-1;
+}
+.subject ul {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  width: 100%;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 10px 28px #191b3926;
+  max-height: min(235px, 38dvh);
+  overflow: auto;
+  z-index: 10;
+  overscroll-behavior: contain;
+}
+.subject li {
+  cursor: pointer;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  font-size: 15px;
+}
+.subject li:hover,
+.subject li[aria-selected="true"] {
+  background: var(--bg);
+  color: var(--accent);
+}
+.subject li b {
+  color: var(--accent);
+  font-size: 13px;
+  min-width: 30px;
+}
+.subject li small {
+  display: block;
+  letter-spacing: 0;
+  color: var(--dim);
+  font-weight: 400;
+}
+.inputs:has(.subject) {
+  grid-template-columns: 1fr 1fr auto;
+}

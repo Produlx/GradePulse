@@ -1,3 +1,6 @@
+import { SubjectInput } from "./SubjectInput";
+import { identity } from "./subjects";
+import "./subject.css";
 import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { motion } from "motion/react";
@@ -108,8 +111,7 @@ function App() {
     ok =
       complete &&
       rows.every((r) => r.name.trim()) &&
-      new Set(rows.map((r) => r.name.trim().toLowerCase())).size ===
-        rows.length;
+      new Set(rows.map((r) => identity(r.name))).size === rows.length;
   const avg = rows.reduce((sum, r) => sum + Number(r.mark), 0) / rows.length;
   const sorted = [...(history[0]?.rows ?? [])].sort(
     (a, b) => +b.mark - +a.mark,
@@ -215,14 +217,15 @@ function App() {
                     return (
                       <article key={i}>
                         <div className="inputs">
-                          <label>
-                            {t[5]} {i + 1}
-                            <input
-                              maxLength={45}
-                              value={r.name}
-                              onChange={(e) => change({ name: e.target.value })}
-                            />
-                          </label>
+                          <SubjectInput
+                            label={t[5] + " " + (i + 1)}
+                            value={r.name}
+                            lang={lang}
+                            used={rows
+                              .filter((x) => x !== r)
+                              .map((x) => x.name)}
+                            onChange={(name) => change({ name })}
+                          />
                           <label>
                             {t[6]}
                             <input

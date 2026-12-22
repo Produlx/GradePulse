@@ -1,0 +1,204 @@
+export const catalog = [
+  ["01", "Physics", "භෞතික විද්‍යාව", "பௌதிகவியல்", "phy"],
+  ["02", "Chemistry", "රසායන විද්‍යාව", "இரசாயனவியல்", "chem"],
+  ["07", "Mathematics", "ගණිතය", "கணிதம்", "maths"],
+  ["08", "Agricultural Science", "කෘෂි විද්‍යාව", "விவசாய விஞ்ஞானம்", "agri"],
+  ["09", "Biology", "ජීව විද්‍යාව", "உயிரியல்", "bio"],
+  [
+    "10",
+    "Combined Mathematics",
+    "සංයුක්ත ගණිතය",
+    "இணைந்த கணிதம்",
+    "combined maths,cm",
+  ],
+  ["11", "Higher Mathematics", "උසස් ගණිතය", "உயர் கணிதம்", "higher maths"],
+  [
+    "12",
+    "Common General Test",
+    "සාමාන්‍ය පොදු පරීක්ෂණය",
+    "பொதுச் சாதாரணப் பரீட்சை",
+    "cgt,general knowledge",
+  ],
+  ["13", "General English", "සාමාන්‍ය ඉංග්‍රීසි", "பொது ஆங்கிலம்"],
+  ["14", "Civil Technology", "සිවිල් තාක්ෂණවේදය", "குடிசார் தொழில்நுட்பவியல்"],
+  [
+    "15",
+    "Mechanical Technology",
+    "යාන්ත්‍රික තාක්ෂණවේදය",
+    "பொறிமுறைத் தொழில்நுட்பவியல்",
+  ],
+  [
+    "16",
+    "Electrical, Electronic and Information Technology",
+    "විදුලි ඉලෙක්ට්‍රොනික හා තොරතුරු තාක්ෂණය",
+    "மின் மின்னணு மற்றும் தகவல் தொழில்நுட்பம்",
+  ],
+  ["17", "Food Technology", "ආහාර තාක්ෂණවේදය", "உணவுத் தொழில்நுட்பவியல்"],
+  ["18", "Agro Technology", "කෘෂි තාක්ෂණවේදය", "விவசாயத் தொழில்நுட்பவியல்"],
+  [
+    "19",
+    "Bio Resource Technology",
+    "ජෛව සම්පත් තාක්ෂණවේදය",
+    "உயிர்வளத் தொழில்நுட்பவியல்",
+  ],
+  [
+    "20",
+    "Information & Communication Technology",
+    "තොරතුරු හා සන්නිවේදන තාක්ෂණය",
+    "தகவல் தொடர்பாடல் தொழில்நுட்பம்",
+    "ict,it",
+  ],
+
+  ["21", "Economics", "ආර්ථික විද්‍යාව", "பொருளியல்", "econ"],
+  ["22", "Geography", "භූගෝල විද්‍යාව", "புவியியல்", "geo"],
+  ["23", "Political Science", "දේශපාලන විද්‍යාව", "அரசியல் விஞ்ஞானம்", "politics"],
+  [
+    "24",
+    "Logic & Scientific Method",
+    "තර්ක ශාස්ත්‍රය හා විද්‍යාත්මක ක්‍රමය",
+    "அளவையியலும் விஞ்ஞான முறையும்",
+    "logic",
+  ],
+  ["25", "History of Sri Lanka", "ශ්‍රී ලංකා ඉතිහාසය", "இலங்கை வரலாறு", "history"],
+  ["25A", "History of India", "ඉන්දියානු ඉතිහාසය", "இந்திய வரலாறு"],
+  ["25B", "History of Europe", "යුරෝපා ඉතිහාසය", "ஐரோப்பிய வரலாறு"],
+  ["25C", "History of Modern World", "නූතන ලෝක ඉතිහාසය", "நவீன உலக வரலாறு"],
+  ["28", "Home Economics", "ගෘහ ආර්ථික විද්‍යාව", "மனைப் பொருளியல்"],
+  [
+    "29",
+    "Communication & Media Studies",
+    "සන්නිවේදනය හා මාධ්‍ය අධ්‍යයනය",
+    "தொடர்பாடலும் ஊடகக் கற்கைகளும்",
+    "media,cms",
+  ],
+  [
+    "31",
+    "Business Statistics",
+    "ව්‍යාපාර සංඛ්‍යානය",
+    "வணிகப் புள்ளிவிபரவியல்",
+    "stats,business stats",
+  ],
+  ["32", "Business Studies", "ව්‍යාපාර අධ්‍යයනය", "வணிகக் கல்வி", "bs"],
+  ["33", "Accounting", "ගිණුම්කරණය", "கணக்கீடு", "accounts,acc"],
+  ["41", "Buddhism", "බුද්ධ ධර්මය", "பௌத்தம்", "බුද්ධාගම"],
+  ["42", "Hinduism", "හින්දු ධර්මය", "இந்து சமயம்"],
+  ["43", "Christianity", "ක්‍රිස්තු ධර්මය", "கிறிஸ்தவம்"],
+
+  ["44", "Islam", "ඉස්ලාම්", "இஸ்லாம்"],
+  ["45", "Buddhist Civilization", "බෞද්ධ ශිෂ්ටාචාරය", "பௌத்த நாகரிகம்", "bc"],
+  ["46", "Hindu Civilization", "හින්දු ශිෂ්ටාචාරය", "இந்து நாகரிகம்"],
+  ["47", "Islamic Civilization", "ඉස්ලාම් ශිෂ්ටාචාරය", "இஸ்லாமிய நாகரிகம்"],
+  [
+    "48",
+    "Greek and Roman Civilization",
+    "ග්‍රීක හා රෝම ශිෂ්ටාචාරය",
+    "கிரேக்க உரோம நாகரிகம்",
+    "grc",
+  ],
+  ["49", "Christian Civilization", "ක්‍රිස්තියානි ශිෂ්ටාචාරය", "கிறிஸ்தவ நாகரிகம்"],
+  ["51", "Art", "චිත්‍ර කලාව", "சித்திரம்"],
+  ["52", "Dancing (Indigenous)", "දේශීය නර්තනය", "சுதேச நடனம்", "dance"],
+  [
+    "53",
+    "Dancing (Bharatha)",
+    "භරත නර්තනය",
+    "பரத நாட்டியம்",
+    "bharatanatyam,dance",
+  ],
+  ["54", "Oriental Music", "පෙරදිග සංගීතය", "கீழைத்தேய இசை", "eastern music"],
+  ["55", "Carnatic Music", "කර්ණාටක සංගීතය", "கர்நாடக இசை"],
+  ["56", "Western Music", "බටහිර සංගීතය", "மேலைத்தேய இசை"],
+  [
+    "57",
+    "Drama & Theatre (Sinhala)",
+    "නාට්‍ය හා රංග කලාව (සිංහල)",
+    "நாடகமும் அரங்கியலும் (சிங்களம்)",
+  ],
+  [
+    "58",
+    "Drama & Theatre (Tamil)",
+    "නාට්‍ය හා රංග කලාව (දෙමළ)",
+    "நாடகமும் அரங்கியலும் (தமிழ்)",
+  ],
+  [
+    "59",
+    "Drama & Theatre (English)",
+    "නාට්‍ය හා රංග කලාව (ඉංග්‍රීසි)",
+    "நாடகமும் அரங்கியலும் (ஆங்கிலம்)",
+  ],
+  [
+    "65",
+    "Engineering Technology",
+    "ඉංජිනේරු තාක්ෂණවේදය",
+    "பொறியியல் தொழில்நுட்பவியல்",
+    "et",
+  ],
+
+  [
+    "66",
+    "Bio Systems Technology",
+    "ජෛව පද්ධති තාක්ෂණවේදය",
+    "உயிர்முறைமைகள் தொழில்நுட்பவியல்",
+    "bst,biosystems technology",
+  ],
+  [
+    "67",
+    "Science for Technology",
+    "තාක්ෂණවේදය සඳහා විද්‍යාව",
+    "தொழில்நுட்பவியலுக்கான விஞ்ஞானம்",
+    "sft",
+  ],
+  ["71", "Sinhala", "සිංහල", "சிங்களம்"],
+  ["72", "Tamil", "දෙමළ", "தமிழ்"],
+  ["73", "English", "ඉංග්‍රීසි", "ஆங்கிலம்"],
+  ["74", "Pali", "පාලි", "பாளி"],
+  ["75", "Sanskrit", "සංස්කෘත", "சமஸ்கிருதம்"],
+  ["78", "Arabic", "අරාබි", "அரபு"],
+  ["79", "Malay", "මැලේ", "மலாய்"],
+  ["81", "French", "ප්‍රංශ", "பிரெஞ்சு"],
+  ["82", "German", "ජර්මන්", "ஜெர்மன்"],
+  ["83", "Russian", "රුසියානු", "ரஷ்யம்"],
+  ["84", "Hindi", "හින්දි", "இந்தி"],
+  ["86", "Chinese", "චීන", "சீனம்"],
+  ["87", "Japanese", "ජපන්", "ஜப்பானியம்"],
+  ["88", "Korean", "කොරියානු", "கொரியன்"],
+];
+const normalize = (s: string) =>
+  s
+    .normalize()
+    .toLowerCase()
+    .replace(/[\u200c\u200d]/g, "")
+    .replace(/&|\band\b/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+export const subjects = catalog.map(([code, en, si, ta, aliases = ""]) => ({
+  code,
+  names: [en, si, ta],
+  keys: [code, en, si, ta, ...aliases.split(",")]
+    .filter(Boolean)
+    .map(normalize),
+}));
+export function identity(value: string) {
+  const key = normalize(value);
+  return (
+    subjects.find((s) => s.names.some((n) => normalize(n) === key))?.code ?? key
+  );
+}
+export function suggest(value: string, used: string[]) {
+  const q = normalize(value),
+    skip = new Set(used.map(identity));
+  if (!q) return [];
+  return subjects
+    .filter((s) => !skip.has(s.code))
+    .map((s) => ({
+      s,
+      rank: Math.min(
+        ...s.keys.map((k) =>
+          k === q ? 0 : k.startsWith(q) ? 1 : k.includes(q) ? 2 : 3,
+        ),
+      ),
+    }))
+    .filter((x) => x.rank < 3)
+    .sort((a, b) => a.rank - b.rank)
+    .map((x) => x.s);
+}

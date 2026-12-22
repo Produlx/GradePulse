@@ -28,6 +28,17 @@ try {
   page.on("requestfailed", (r) => console.log(r.url(), r.failure()));
   await page.reload();
   console.log((await page.locator("body").innerText()).slice(0, 120));
+  const input = page.getByRole("combobox", { name: "Subject 1" });
+  await input.fill("phy");
+  await input.press("ArrowDown");
+  await input.press("Enter");
+  assert.equal(await input.inputValue(), "Physics");
+  await input.fill("ICT");
+  await page.getByRole("option", { name: /Communication Technology/ }).click();
+  assert.equal(
+    await input.inputValue(),
+    "Information & Communication Technology",
+  );
   await click("Progress");
   await page.getByText("Personal best").waitFor();
   await click("Study");
@@ -52,3 +63,4 @@ try {
   await browser?.close();
   await server.close();
 }
+
