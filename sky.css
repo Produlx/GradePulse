@@ -1,0 +1,116 @@
+.app {
+  isolation: isolate;
+}
+.sky {
+  --cloud: #fff;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 46% 50% at 93% 17%, #dcd5ff99, transparent),
+    radial-gradient(ellipse 50% 60% at 0% 76%, #bcefe75c, transparent),
+    radial-gradient(ellipse 36% 36% at 85% 100%, #ffdcef60, transparent);
+}
+.dark .sky {
+  --cloud: #353561;
+  background:
+    radial-gradient(ellipse 50% 60% at 90% 10%, #5449be4a, transparent),
+    radial-gradient(ellipse 46% 60% at 0% 79%, #229a9f26, transparent);
+}
+.sky svg {
+  position: absolute;
+  color: #9480df;
+  opacity: 0.45;
+}
+.sky svg:nth-child(3n) {
+  color: #e4a44e;
+}
+.sky svg:nth-child(4n) {
+  color: #4bb5ac;
+}
+.sky .puff {
+  opacity: 0.85;
+  color: #a497d9;
+  width: clamp(88px, 9vw, 145px);
+}
+.sky .east {
+  right: 5%;
+  top: 17%;
+}
+.sky .west {
+  left: 1%;
+  top: 69%;
+  width: clamp(70px, 7vw, 124px);
+  animation-delay: -7s;
+}
+@keyframes cloud-float {
+  from {
+    transform: translate(-8%, 4%);
+  }
+  to {
+    transform: translate(9%, -12%);
+  }
+}
+@keyframes shimmer {
+  0%,
+  100% {
+    transform: translateY(0) scale(0.8);
+    opacity: 0.23;
+  }
+  50% {
+    transform: translateY(-8px) scale(1.08);
+    opacity: 0.7;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sky .puff {
+    animation-name: cloud-float;
+    animation-duration: 12s;
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+    animation-timing-function: ease-in-out;
+  }
+  .sky svg:not(.puff) {
+    animation: shimmer 9s ease-in-out infinite;
+  }
+}
+@media (max-width: 760px) {
+  .sky .east {
+    top: 178px;
+    right: 4%;
+    width: 66px;
+  }
+  .sky .west {
+    display: none;
+  }
+  .sky {
+    position: absolute;
+    height: 100dvh;
+  }
+  .app {
+    position: relative;
+  }
+}
+@media (max-width: 540px) {
+  .sky .east {
+    top: 178px;
+    width: 56px;
+  }
+  .app main > div > small {
+    display: block;
+    max-width: 75%;
+  }
+}
+@media (max-width: 760px) {
+  .sky svg:not(.puff) {
+    display: none;
+  }
+  .sky svg:nth-child(5) {
+    display: block;
+    left: 74% !important;
+    top: 195px !important;
+    width: 12px;
+  }
+}

@@ -13,3 +13,10 @@ test("targets", () => {
   assert.equal(gap(68, "A"), 7);
   assert.equal(gap(80, "B"), 0);
 });
+import { markInput } from "./grade.ts";
+test("mark fields cap at 100, reject non-integers and allow clearing", () => {
+  for (const v of ["101", "999", "1000", "100"])
+    assert.equal(markInput(v, "100"), "100");
+  for (const v of ["-5", "3.5", "1e2"]) assert.equal(markInput(v, "42"), "42");
+  for (const v of ["0", "99", ""]) assert.equal(markInput(v, "100"), v);
+});

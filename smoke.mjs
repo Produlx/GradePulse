@@ -26,6 +26,27 @@ try {
     assert(await page.getByLabel("Subject 1").isEnabled());
   }
   await stream.selectOption("technology");
+  const marks = page.getByRole("spinbutton").first();
+  await marks.pressSequentially("1019");
+  assert.equal(await marks.inputValue(), "100");
+  await marks.fill("987");
+  assert.equal(await marks.inputValue(), "100");
+  await marks.fill("");
+  assert.equal(await marks.inputValue(), "");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  assert.equal(
+    await page
+      .locator(".east")
+      .evaluate((el) => getComputedStyle(el).animationName),
+    "none",
+  );
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  assert.equal(
+    await page
+      .locator(".east")
+      .evaluate((el) => getComputedStyle(el).animationName),
+    "cloud-float",
+  );
   const first = page.locator("article input").first();
   await first.fill("econ");
   await page.locator("li").filter({ hasText: "21Economics" }).first().click();

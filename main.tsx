@@ -1,3 +1,4 @@
+import { Sky } from "./Sky";
 import { downloadCard } from "./resultCard";
 import { University } from "./University";
 import { SubjectInput } from "./SubjectInput";
@@ -35,7 +36,7 @@ import {
   Bookmark,
   Trash2,
 } from "lucide-react";
-import { grade, gap, goals } from "./grade";
+import { grade, gap, goals, markInput } from "./grade";
 import { labels } from "./labels";
 import "./style.css";
 const blank = () => ({ name: "", mark: "", target: "A" as keyof typeof goals });
@@ -165,6 +166,7 @@ function App() {
   }
   return (
     <div className={dark ? "app dark" : "app"}>
+      <Sky />
       <header>
         <div className="wrap flex items-center justify-between gap-2">
           <strong className="flex items-center gap-2">
@@ -290,9 +292,34 @@ function App() {
                                 max="100"
                                 placeholder="0–100"
                                 value={r.mark}
-                                onChange={(e) =>
-                                  change({ mark: e.target.value })
-                                }
+                                onKeyDown={(e) => {
+                                  if (
+                                    !e.ctrlKey &&
+                                    !e.metaKey &&
+                                    ["e", "E", "-", "+", ".", ","].includes(
+                                      e.key,
+                                    )
+                                  )
+                                    e.preventDefault();
+                                }}
+                                onPaste={(e) => {
+                                  if (
+                                    !/^\d+$/.test(
+                                      e.clipboardData.getData("text").trim(),
+                                    )
+                                  )
+                                    e.preventDefault();
+                                }}
+                                onChange={(e) => {
+                                  const field = e.currentTarget;
+                                  const mark = markInput(field.value, r.mark);
+                                  if (
+                                    field.value !== mark ||
+                                    field.validity.badInput
+                                  )
+                                    field.value = mark;
+                                  change({ mark });
+                                }}
                               />
                             </label>
                             <label>
