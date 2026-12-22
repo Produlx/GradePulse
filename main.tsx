@@ -1,3 +1,4 @@
+import { downloadCard } from "./resultCard";
 import { University } from "./University";
 import { SubjectInput } from "./SubjectInput";
 import {
@@ -160,38 +161,7 @@ function App() {
     value: +(a.reduce((s, n) => s + n, 0) / a.length).toFixed(1),
   }));
   function download() {
-    const canvas = document.createElement("canvas");
-    canvas.width = 1100;
-    canvas.height = 760;
-    const ctx = canvas.getContext("2d")!;
-    ctx.fillStyle = "#302572";
-    ctx.fillRect(0, 0, 1100, 760);
-    function line(
-      s: string,
-      x: number,
-      y: number,
-      w: number,
-      size = 40,
-      color = "white",
-    ) {
-      ctx.font = "bold " + size + "px system-ui";
-      ctx.fillStyle = color;
-      ctx.fillText(s, x, y, w);
-    }
-    line("GradePulse   /   A/L", 60, 90, 650, 45);
-    line(streamName(stream, lang) ?? "", 60, 145, 960, 32, "#89f5d7");
-    line(today, 810, 90, 235, 33);
-    rows.forEach((r, i) => {
-      line(r.name, 60, 220 + i * 115, 600);
-      line(r.mark + " / 100", 700, 220 + i * 115, 220);
-      line(grade(+r.mark), 965, 220 + i * 115, 80, 58, "#89f5d7");
-    });
-    line(t[11], 60, 650, 620);
-    line(avg.toFixed(1) + "%", 700, 650, 340, 72, "#89f5d7");
-    const a = document.createElement("a");
-    a.href = canvas.toDataURL();
-    a.download = "GradePulse-" + today + ".png";
-    a.click();
+    downloadCard(rows, streamName(stream, lang) ?? "", lang);
   }
   return (
     <div className={dark ? "app dark" : "app"}>
