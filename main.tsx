@@ -1,0 +1,475 @@
+import { useState, useEffect } from "react";
+import { createRoot } from "react-dom/client";
+import { motion } from "motion/react";
+import { get, set } from "idb-keyval";
+import {
+  AreaChart,
+  Area,
+  ResponsiveContainer,
+  XAxis,
+  YAxis,
+  Tooltip,
+} from "recharts";
+import {
+  Activity,
+  Calculator,
+  ChartSpline,
+  Timer,
+  Moon,
+  Sun,
+  Plus,
+  X,
+  Download,
+  Bookmark,
+  Trash2,
+} from "lucide-react";
+import { grade, gap, goals } from "./grade";
+import { labels } from "./labels";
+import "./style.css";
+const blank = () => ({ name: "", mark: "", target: "A" as keyof typeof goals });
+type Row = ReturnType<typeof blank>;
+type Result = { rows: Row[]; date: number; avg: number };
+const languages = ["en", "si", "ta"];
+function pref(key: string, initial = "") {
+  try {
+    return localStorage.getItem(key) ?? initial;
+  } catch {
+    return initial;
+  }
+}
+function remember(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {}
+}
+function day(d: Date) {
+  return new Date(+d - d.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 10);
+}
+function App() {
+  const [lang, L] = useState(+pref("language", "0")),
+    [dark, D] = useState(pref("dark") === "true"),
+    [page, P] = useState(0);
+  const [rows, R] = useState([blank()]),
+    [history, H] = useState<Result[]>([]),
+    [ready, Ready] = useState(false),
+    [error, E] = useState(false),
+    [busy, B] = useState(false);
+  const [exam, Exam] = useState(pref("exam")),
+    [left, T] = useState(1500),
+    [end, End] = useState(0);
+  const t = labels[lang],
+    today = day(new Date());
+  useEffect(() => {
+    document.documentElement.lang = languages[lang];
+    remember("language", String(lang));
+    remember("dark", String(dark));
+    remember("exam", exam);
+  }, [lang, dark, exam]);
+  useEffect(() => {
+    get<Result[]>("results")
+      .then((x) => {
+        H(x ?? []);
+        Ready(true);
+      })
+      .catch(() => E(true));
+  }, []);
+  useEffect(() => {
+    if (!end) return;
+    const tick = () => {
+      const n = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+      T(n);
+      if (!n) End(0);
+    };
+    tick();
+    const timer = setInterval(tick, 250);
+    return () => clearInterval(timer);
+  }, [end]);
+  async function save(data: Result[]) {
+    B(true);
+    try {
+      await set("results", data);
+      H(data);
+      E(false);
+      P(1);
+    } catch {
+      E(true);
+    } finally {
+      B(false);
+    }
+  }
+  const valid = (r: Row) =>
+    r.mark !== "" &&
+    Number.isInteger(+r.mark) &&
+    +r.mark >= 0 &&
+    +r.mark <= 100;
+  const complete = rows.every(valid),
+    ok =
+      complete &&
+      rows.every((r) => r.name.trim()) &&
+      new Set(rows.map((r) => r.name.trim().toLowerCase())).size ===
+        rows.length;
+  const avg = rows.reduce((sum, r) => sum + Number(r.mark), 0) / rows.length;
+  const sorted = [...(history[0]?.rows ?? [])].sort(
+    (a, b) => +b.mark - +a.mark,
+  );
+  const monthly = new Map<string, number[]>();
+  for (const h of [...history].reverse()) {
+    const month = day(new Date(h.date)).slice(0, 7);
+    monthly.set(month, [...(monthly.get(month) ?? []), h.avg]);
+  }
+  const data = Array.from(monthly, ([month, a]) => ({
+    month,
+    value: +(a.reduce((s, n) => s + n, 0) / a.length).toFixed(1),
+  }));
+  function download() {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1100;
+    canvas.height = 760;
+    const ctx = canvas.getContext("2d")!;
+    ctx.fillStyle = "#302572";
+    ctx.fillRect(0, 0, 1100, 760);
+    function line(
+      s: string,
+      x: number,
+      y: number,
+      w: number,
+      size = 40,
+      color = "white",
+    ) {
+      ctx.font = "bold " + size + "px system-ui";
+      ctx.fillStyle = color;
+      ctx.fillText(s, x, y, w);
+    }
+    line("GradePulse   /   A/L", 60, 90, 650, 45);
+    line(today, 810, 90, 235, 33);
+    rows.forEach((r, i) => {
+      line(r.name, 60, 220 + i * 115, 600);
+      line(r.mark + " / 100", 700, 220 + i * 115, 220);
+      line(grade(+r.mark), 965, 220 + i * 115, 80, 58, "#89f5d7");
+    });
+    line(t[11], 60, 650, 620);
+    line(avg.toFixed(1) + "%", 700, 650, 340, 72, "#89f5d7");
+    const a = document.createElement("a");
+    a.href = canvas.toDataURL();
+    a.download = "GradePulse-" + today + ".png";
+    a.click();
+  }
+  return (
+    <div className={dark ? "app dark" : "app"}>
+      <header>
+        <div className="wrap flex items-center justify-between gap-2">
+          <strong className="flex items-center gap-2">
+            <Activity className="logo" />
+            GradePulse
+          </strong>
+          <div className="flex gap-2">
+            <select
+              aria-label="Language"
+              value={lang}
+              onChange={(e) => L(+e.target.value)}
+            >
+              {["English", "සිංහල", "தமிழ்"].map((s, i) => (
+                <option key={s} value={i}>
+                  {s}
+                </option>
+              ))}
+            </select>
+            <button aria-label={t[34]} onClick={() => D(!dark)}>
+              {dark ? <Sun /> : <Moon />}
+            </button>
+          </div>
+        </div>
+      </header>
+      <main className="wrap">
+        <nav>
+          {[Calculator, ChartSpline, Timer].map((Icon, i) => (
+            <button key={i} aria-pressed={page === i} onClick={() => P(i)}>
+              <Icon />
+              {t[i]}
+            </button>
+          ))}
+        </nav>
+        {error && <p role="alert">{t[31]}</p>}
+        <motion.div
+          key={page}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+        >
+          <small>SRI LANKA &nbsp; / &nbsp; GCE A/L</small>
+          <h1>{t[[3, 15, 2][page]]}</h1>
+          {page === 0 ? (
+            <>
+              <p>{t[4]}</p>
+              <div className="layout">
+                <section>
+                  {rows.map((r, i) => {
+                    function change(p: Partial<Row>) {
+                      R(rows.map((x, j) => (j === i ? { ...x, ...p } : x)));
+                    }
+                    const n = +r.mark,
+                      next = Object.values(goals)
+                        .reverse()
+                        .find((x) => x > n);
+                    return (
+                      <article key={i}>
+                        <div className="inputs">
+                          <label>
+                            {t[5]} {i + 1}
+                            <input
+                              maxLength={45}
+                              value={r.name}
+                              onChange={(e) => change({ name: e.target.value })}
+                            />
+                          </label>
+                          <label>
+                            {t[6]}
+                            <input
+                              type="number"
+                              inputMode="numeric"
+                              min="0"
+                              max="100"
+                              placeholder="0–100"
+                              value={r.mark}
+                              onChange={(e) => change({ mark: e.target.value })}
+                            />
+                          </label>
+                          <label>
+                            {t[7]}
+                            <select
+                              value={r.target}
+                              onChange={(e) =>
+                                change({
+                                  target: e.target.value as Row["target"],
+                                })
+                              }
+                            >
+                              {Object.keys(goals).map((g) => (
+                                <option key={g}>{g}</option>
+                              ))}
+                            </select>
+                          </label>
+                          {rows.length > 1 && (
+                            <button
+                              aria-label={t[33]}
+                              onClick={() => R(rows.filter((x) => x !== r))}
+                            >
+                              <X />
+                            </button>
+                          )}
+                        </div>
+                        {valid(r) && (
+                          <div className="mt-4">
+                            <div className="track">
+                              <motion.div animate={{ width: n + "%" }} />
+                            </div>
+                            <p>
+                              {gap(n, r.target)
+                                ? gap(n, r.target) + " " + t[14]
+                                : t[13]}{" "}
+                              {next &&
+                                " · " +
+                                  t[35] +
+                                  " " +
+                                  grade(next) +
+                                  " (+" +
+                                  (next - n) +
+                                  ")"}
+                            </p>
+                          </div>
+                        )}
+                      </article>
+                    );
+                  })}
+                  {rows.length < 3 && (
+                    <button onClick={() => R([...rows, blank()])}>
+                      <Plus />
+                      {t[8]}
+                    </button>
+                  )}
+                  <p>{t[12]}</p>
+                </section>
+                <aside>
+                  <div className="hero">
+                    <b>{t[38]}</b>
+                    <motion.h2
+                      aria-live="polite"
+                      key={avg}
+                      initial={{ opacity: 0.6 }}
+                      animate={{ opacity: 1 }}
+                    >
+                      {complete ? avg.toFixed(1) + "%" : "—"}
+                    </motion.h2>
+                    {t[11]}
+                    {rows.map((r, i) => (
+                      <div className="result" key={i}>
+                        <span>{r.name || t[5] + " " + (i + 1)}</span>
+                        <b>{valid(r) ? grade(+r.mark) : "–"}</b>
+                      </div>
+                    ))}
+                    {complete && (
+                      <div className="mt-4">
+                        {rows.every((r) => !gap(+r.mark, r.target))
+                          ? t[37]
+                          : t[36]}
+                      </div>
+                    )}
+                  </div>
+                  <button
+                    className="primary"
+                    disabled={!ok || busy || !ready}
+                    onClick={() =>
+                      save([{ rows, date: Date.now(), avg }, ...history])
+                    }
+                  >
+                    <Bookmark />
+                    {t[9]}
+                  </button>
+                  <button disabled={!ok} onClick={download}>
+                    <Download />
+                    {t[10]}
+                  </button>
+                </aside>
+              </div>
+            </>
+          ) : page === 1 ? (
+            history.length ? (
+              <>
+                <p>{t[30]}</p>
+                <section>
+                  <div className="flex flex-wrap justify-between gap-5">
+                    <div>
+                      {t[16]}
+                      <h3>
+                        {Math.max(...history.map((h) => h.avg)).toFixed(1)}%
+                      </h3>
+                    </div>
+                    {sorted.length > 1 &&
+                      (sorted[0].mark === sorted.at(-1)?.mark ? (
+                        <b>{t[41]}</b>
+                      ) : (
+                        [0, 1].map((i) => (
+                          <div key={i}>
+                            {t[17 + i]}
+                            <h3>
+                              {sorted
+                                .filter(
+                                  (r) =>
+                                    +r.mark ===
+                                    +sorted[i ? sorted.length - 1 : 0].mark,
+                                )
+                                .map((r) => r.name)
+                                .join(", ")}
+                            </h3>
+                          </div>
+                        ))
+                      ))}
+                  </div>
+                  <h3 className="mt-8">{t[20]}</h3>
+                  <ResponsiveContainer width="100%" height={220}>
+                    <AreaChart data={data}>
+                      <XAxis dataKey="month" />
+                      <YAxis domain={[0, 100]} width={36} />
+                      <Tooltip contentStyle={{ color: "#251967" }} />
+                      <Area
+                        name={t[11]}
+                        dataKey="value"
+                        stroke="#8875ff"
+                        fill="#9885ff"
+                        dot
+                        strokeWidth={3}
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </section>
+                <h3 className="my-5">{t[21]}</h3>
+                {history.map((h) => (
+                  <section key={h.date} className="mb-3">
+                    <div className="flex items-center justify-between">
+                      <b>
+                        {new Date(h.date).toLocaleString(languages[lang])} ·{" "}
+                        {h.avg.toFixed(1)}%
+                      </b>
+                      <button
+                        disabled={busy}
+                        aria-label={t[39]}
+                        onClick={() =>
+                          confirm(t[22]) && save(history.filter((x) => x !== h))
+                        }
+                      >
+                        <Trash2 />
+                      </button>
+                    </div>
+                    {h.rows.map((r) => (
+                      <p key={r.name}>
+                        {r.name} · {r.mark} / 100 · {grade(+r.mark)} →{" "}
+                        {r.target}
+                      </p>
+                    ))}
+                  </section>
+                ))}
+              </>
+            ) : (
+              <section>{t[19]}</section>
+            )
+          ) : (
+            <div className="layout">
+              <section>
+                <h3>{t[23]}</h3>
+                <label>
+                  {t[32]}
+                  <input
+                    type="date"
+                    min={today}
+                    value={exam}
+                    onChange={(e) => Exam(e.target.value)}
+                  />
+                </label>
+                {exam && (
+                  <h3>
+                    {exam < today
+                      ? t[40]
+                      : t[24] +
+                        " · " +
+                        Math.round(
+                          (Date.parse(exam) - Date.parse(today)) / 86400000,
+                        )}
+                  </h3>
+                )}
+              </section>
+              <div className="hero">
+                <b>{t[25]}</b>
+                <h2>
+                  {String(Math.floor(left / 60)).padStart(2, "0")}:
+                  {String(left % 60).padStart(2, "0")}
+                </h2>
+                {!left && t[29]}
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    onClick={() =>
+                      End(end ? 0 : Date.now() + (left || 1500) * 1000)
+                    }
+                  >
+                    {end ? t[27] : t[26]}
+                  </button>
+                  <button
+                    onClick={() => {
+                      End(0);
+                      T(1500);
+                    }}
+                  >
+                    {t[28]}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </motion.div>
+      </main>
+    </div>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);
+if (import.meta.env.PROD && "serviceWorker" in navigator)
+  navigator.serviceWorker.register("/sw.js");

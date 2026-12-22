@@ -1,0 +1,54 @@
+import { chromium } from "playwright-core";
+import { preview } from "vite";
+import assert from "node:assert/strict";
+const server = await preview({
+  configFile: false,
+  preview: { host: "127.0.0.1", port: 0 },
+});
+let browser;
+try {
+  browser = await chromium.launch({ channel: "msedge" });
+  const page = await browser.newPage({ viewport: { width: 375, height: 812 } });
+  page.setDefaultTimeout(5000);
+  const click = (name) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await page.goto(server.resolvedUrls.local[0]);
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  for (const [i, name] of ["Maths", "Physics", "Chemistry"].entries()) {
+    if (i) await click("Add subject");
+    await page.getByLabel("Subject " + (i + 1)).fill(name);
+    await page.getByRole("spinbutton").nth(i).fill(["82", "71", "58"][i]);
+  }
+  await page.getByText("70.3%").waitFor();
+  await Promise.all([page.waitForEvent("download"), click("Download card")]);
+  await click("Save result");
+  await page.getByText("Personal best").waitFor();
+  await page.context().setOffline(true);
+  page.on("pageerror", (e) => console.log(e.message));
+  page.on("requestfailed", (r) => console.log(r.url(), r.failure()));
+  await page.reload();
+  console.log((await page.locator("body").innerText()).slice(0, 120));
+  await click("Progress");
+  await page.getByText("Personal best").waitFor();
+  await click("Study");
+  await click("Start");
+  await page.getByText("24:59").waitFor();
+  await click("Pause");
+  await click("Reset");
+  await click("Theme");
+  for (const lang of ["1", "2"]) {
+    await page.getByLabel("Language").selectOption(lang);
+    for (const b of await page.locator("nav button").all()) {
+      await b.click();
+      assert(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+    }
+  }
+  console.log("Mobile, download, offline reload, history, timer, languages OK");
+} finally {
+  await browser?.close();
+  await server.close();
+}
