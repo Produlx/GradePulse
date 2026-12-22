@@ -1,5 +1,5 @@
 import { useState, useId, useEffect } from "react";
-import { suggest } from "./subjects";
+import { suggest, streamNotice } from "./subjects";
 export function SubjectInput({
   value,
   label,
@@ -18,6 +18,7 @@ export function SubjectInput({
   const id = useId(),
     [open, show] = useState(false),
     [active, highlight] = useState(-1);
+  const notice = streamNotice(value, stream, lang);
   const options = suggest(value, used, stream),
     visible = open && options.length > 0;
   function choose(i: number) {
@@ -41,6 +42,7 @@ export function SubjectInput({
       <input
         id={id}
         role="combobox"
+        aria-describedby={notice ? id + "-notice" : undefined}
         aria-autocomplete="list"
         autoComplete="off"
         aria-expanded={visible}
@@ -88,6 +90,12 @@ export function SubjectInput({
           }
         }}
       />
+      {notice && (
+        <div role="status" className="subject-notice" id={id + "-notice"}>
+          <span aria-hidden="true">⚠</span>
+          {notice}
+        </div>
+      )}
       {visible && (
         <ul id={id + "-list"} role="listbox" aria-label={label}>
           {options.map(({ code, names }, i) => (

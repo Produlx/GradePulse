@@ -70,3 +70,13 @@ test("report adds new streams and skips aliases and non-stream rows", () => {
     ]),
   );
 });
+import { streamNotice } from "./subjects.ts";
+test("warn per row without rejecting electives or unknown stream mappings", () => {
+  for (const term of ["Economics", "econ", "21", "ආර්ථික විද්‍යාව", "பொருளியல்"]) {
+    assert.match(streamNotice(term, "technology", 0), /third subject/);
+    assert.equal(streamNotice(term, "commerce", 0), "");
+  }
+  assert.match(streamNotice("Physics", "commerce", 0), /Check your/);
+  assert.equal(streamNotice("Physics", "report:Example Studies", 0), "");
+  assert.equal(streamNotice("PhySic", "commerce", 0), "");
+});

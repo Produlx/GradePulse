@@ -306,3 +306,54 @@ export function additions(names: unknown): string[] {
     return true;
   });
 }
+
+// Subject lists are suggestion groups, not eligibility rules.
+// UGC 2025/26, sections 2.2.5 and 2.2.6 list Technology third subjects.
+export function streamNotice(value: string, stream: string, lang: number) {
+  const group = streams.find((s) => s.id === stream);
+  const q = normalize(value);
+  if (!group || !q) return "";
+  const subject =
+    subjects.find((s) => s.names.some((n) => normalize(n) === q)) ??
+    subjects.find((s) => s.keys.includes(q));
+  if (
+    !subject ||
+    ["12", "13"].includes(subject.code) ||
+    group.codes.split(" ").includes(subject.code)
+  )
+    return "";
+  const name = subject.names[lang],
+    title = group.names[lang];
+  if (
+    ["engineering", "biosystems", "technology"].includes(stream) &&
+    "21 22 28 73 29 20 51 32 08 33 07".split(" ").includes(subject.code)
+  )
+    return [
+      name +
+        " is outside the core " +
+        title +
+        " subjects, but you can take it as your third subject.",
+      name +
+        " විෂය " +
+        title +
+        " ධාරාවේ ප්‍රධාන විෂයක් නොවුණත් තෙවැනි විෂය ලෙස තෝරා ගත හැක.",
+      name +
+        " என்பது " +
+        title +
+        " பிரிவின் முதன்மைப் பாடம் அல்ல. இதை மூன்றாவது பாடமாகத் தேர்வு செய்யலாம்.",
+    ][lang];
+  return [
+    name +
+      " is outside the usual " +
+      title +
+      " subject list. Check your subject combination.",
+    name +
+      " සාමාන්‍යයෙන් " +
+      title +
+      " ධාරාවේ විෂය ලැයිස්තුවට අයත් නොවේ. ඔබේ විෂය සංයෝජනය පරීක්ෂා කරන්න.",
+    name +
+      " வழக்கமான " +
+      title +
+      " பாடப் பட்டியலில் இல்லை. உங்கள் பாடச் சேர்க்கையைச் சரிபார்க்கவும்.",
+  ][lang];
+}

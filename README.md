@@ -28,3 +28,9 @@ Type part of a name in English, Sinhala or Tamil, an abbreviation such as ICT or
 
 The 64 entries follow the [Department of Examinations 2026 amended timetable](https://www.doenets.lk/images/resources/NEWS/AL_Time_Table%20_2026_Ameded_1785138793924.pdf), including separate History papers, General English and the Common General Test. Sinhala and Tamil labels are app translations. The calculator treats every entry as a practice score.
 
+
+## Stream updates and subject guidance
+
+On each page load, /api/streams checks the [Department statistics index](https://www.doenets.lk/statistics). The Vercel function reuses a parsed report while its URL and revision are unchanged. A readable annual A/L performance table is required. Newly identified streams appear in English and are cached locally. The broader Science and Technology shortcuts remain available. Run on Vercel for the live API. Static previews use the offline fallback.
+
+Subject warnings compare known names against curated suggestion groups. They do not determine exam or university eligibility. Technology elective guidance uses the [UGC 2025/26 handbook, sections 2.2.5 and 2.2.6](https://www.ugc.ac.lk/downloads/admissions/Handbook_2025_26/student_handbook_english.pdf#page=84). New stream names have no subject restrictions until subject mappings are added.

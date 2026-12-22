@@ -25,6 +25,14 @@ try {
     await stream.selectOption(choice);
     assert(await page.getByLabel("Subject 1").isEnabled());
   }
+  await stream.selectOption("technology");
+  const first = page.locator("article input").first();
+  await first.fill("econ");
+  await page.locator("li").filter({ hasText: "21Economics" }).first().click();
+  await page.getByText(/third subject/).waitFor();
+  await stream.selectOption("commerce");
+  assert.equal(await page.locator(".subject-notice").count(), 0);
+  await stream.selectOption("science");
   for (const [i, name] of ["Maths", "Physics", "Chemistry"].entries()) {
     if (i) await click("Add subject");
     await page.getByLabel("Subject " + (i + 1)).fill(name);

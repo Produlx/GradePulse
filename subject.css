@@ -57,3 +57,18 @@ fieldset:disabled input,
 fieldset:disabled select {
   cursor: not-allowed;
 }
+.subject-notice {
+  display: flex;
+  gap: 8px;
+  margin-top: 7px;
+  padding: 9px 12px;
+  font-size: 14px;
+  line-height: 1.45;
+  border-radius: 9px;
+  background: #fff4d6;
+  color: #804000;
+}
+.dark .subject-notice {
+  color: #ffe29c;
+  background: #423421;
+}
