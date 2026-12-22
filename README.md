@@ -2,7 +2,7 @@
 
 A private-by-default, browser-local A/L study companion inspired by [A-L-Grade-helper](https://github.com/Produlx/A-L-Grade-helper).
 
-Choose Arts, Science, Technology or Commerce first. The stream prioritizes related subjects while keeping all electives available. Enter one to three unique subject names and integer marks from 0 to 100. Set a target per subject, download a PNG or save the attempt. The thresholds match the original script (A 75, B 65, C 55, S 35, W below 35). This is a practice tool. It does not predict admission or Z-scores.
+Choose Arts, Science, Technology or Commerce first. The stream prioritizes related subjects while keeping all electives available. Enter one to three unique subject names and integer marks from 0 to 100. Set a target per subject, download a PNG or save the attempt. The [Department of Examinations grading table](https://www.doenets.lk/documents/statistics/V1_English.pdf#page=11) gives A 75–100, B 65–74, C 50–64 and S 35–49. GradePulse displays W for 0–34 (F in the table). This is a practice tool. It does not predict admission or Z-scores.
 
 Progress compares subjects in the latest attempt and plots the mean of saved attempt averages by local calendar month. Each attempt counts equally, even when subject counts differ. Personal best is the highest attempt average.
 
