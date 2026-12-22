@@ -1,3 +1,14 @@
+import { Trends, words } from "./Progress";
+import {
+  db,
+  put,
+  remove,
+  readAll,
+  start,
+  googleAvailable,
+  login,
+  recover,
+} from "./cloud";
 import { Sky } from "./Sky";
 import { downloadCard } from "./resultCard";
 import { University } from "./University";
@@ -41,6 +52,7 @@ import { labels } from "./labels";
 import "./style.css";
 const blank = () => ({ name: "", mark: "", target: "A" as keyof typeof goals });
 type Row = ReturnType<typeof blank>;
+export type Attempt = Result;
 type Result = { stream?: string; rows: Row[]; date: number; avg: number };
 const languages = ["en", "si", "ta"];
 function pref(key: string, initial = "") {
@@ -106,14 +118,59 @@ function App() {
     remember("dark", String(dark));
     remember("exam", exam);
   }, [lang, dark, exam]);
+  const [user, U] = useState(""),
+    [google, G] = useState(false),
+    [prompting, Q] = useState<Result | null | false>(false),
+    [weekly, W] = useState(false);
+  const w = words[lang];
   useEffect(() => {
-    get<Result[]>("results")
-      .then((x) => {
-        H(x ?? []);
-        Ready(true);
+    googleAvailable()
+      .then(G)
+      .catch(() => G(false));
+    let active = true;
+    start()
+      .then(async ({ user: id, returning }) => {
+        if (!active) return;
+        U(id);
+        const { data } = db.auth.onAuthStateChange((event, session) => {
+          if (
+            event === "SIGNED_OUT" ||
+            (event === "SIGNED_IN" && session?.user.id !== id)
+          )
+            location.replace("/");
+        });
+        unsubscribe = () => data.subscription.unsubscribe();
+        if (returning) P(1);
+        const attempts = id
+          ? await readAll(id)
+          : await get<Result[]>("results");
+        if (active) {
+          H(attempts ?? []);
+          Ready(true);
+        }
       })
-      .catch(() => E(true));
+      .catch(() => {
+        E(true);
+        const a = recover();
+        if (a) {
+          R(a.rows);
+          setStream(a.stream ?? "");
+        }
+      });
+    let unsubscribe = () => {};
+    return () => {
+      active = false;
+      unsubscribe();
+    };
   }, []);
+  async function enter() {
+    try {
+      await login(prompting || undefined);
+    } catch {
+      E(true);
+      Q(false);
+    }
+  }
   useEffect(() => {
     if (!end) return;
     const tick = () => {
@@ -128,7 +185,13 @@ function App() {
   async function save(data: Result[]) {
     B(true);
     try {
-      await set("results", data);
+      if (user) {
+        if (data.length > history.length) await put(user, data[0]);
+        else {
+          const h = history.find((x) => !data.includes(x));
+          if (h) await remove(user, h.date);
+        }
+      } else await set("results", data);
       H(data);
       E(false);
       P(1);
@@ -154,7 +217,9 @@ function App() {
   );
   const monthly = new Map<string, number[]>();
   for (const h of [...history].reverse()) {
-    const month = day(new Date(h.date)).slice(0, 7);
+    const d = new Date(h.date);
+    if (weekly) d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    const month = day(d).slice(0, weekly ? 10 : 7);
     monthly.set(month, [...(monthly.get(month) ?? []), h.avg]);
   }
   const data = Array.from(monthly, ([month, a]) => ({
@@ -200,7 +265,75 @@ function App() {
             </button>
           ))}
         </nav>
-        {error && <p role="alert">{t[31]}</p>}
+        <div className="flex flex-wrap gap-2 justify-end mb-4">
+          {user ? (
+            <button
+              onClick={async () => {
+                const { error } = await db.auth.signOut({ scope: "local" });
+                if (error) E(true);
+              }}
+            >
+              {w[2]}
+            </button>
+          ) : (
+            <button
+              onClick={() => {
+                Q(null);
+                googleAvailable()
+                  .then(G)
+                  .catch(() => G(false));
+              }}
+            >
+              {w[0]}
+            </button>
+          )}
+          {page === 1 && (
+            <button
+              onClick={() => {
+                R([blank()]);
+                P(0);
+              }}
+            >
+              {w[19]}
+            </button>
+          )}
+        </div>
+        {error && (
+          <p role="alert">
+            {w[18]} <button onClick={() => location.reload()}>↻</button>
+          </p>
+        )}
+        {prompting !== false && (
+          <dialog
+            className="account"
+            ref={(node) => {
+              if (node && !node.open) node.showModal();
+            }}
+            onCancel={() => Q(false)}
+          >
+            <small>GradePulse</small>
+            <h3>{w[0]}</h3>
+            <p>{w[17]}</p>
+            {google ? (
+              <button className="primary" onClick={enter}>
+                {w[1]}
+              </button>
+            ) : (
+              <p>{w[3]}</p>
+            )}
+            {prompting && !google && (
+              <button
+                onClick={() => {
+                  save([prompting, ...history]);
+                  Q(false);
+                }}
+              >
+                {w[4]}
+              </button>
+            )}
+            <button onClick={() => Q(false)}>{w[5]}</button>
+          </dialog>
+        )}
         <motion.div
           key={page}
           initial={{ opacity: 0, y: 6 }}
@@ -411,10 +544,12 @@ function App() {
                     className="primary"
                     disabled={!ok || busy || !ready}
                     onClick={() =>
-                      save([
-                        { stream, rows, date: Date.now(), avg },
-                        ...history,
-                      ])
+                      user
+                        ? save([
+                            { stream, rows, date: Date.now(), avg },
+                            ...history,
+                          ])
+                        : Q({ stream, rows, date: Date.now(), avg })
                     }
                   >
                     <Bookmark />
@@ -433,7 +568,7 @@ function App() {
           ) : page === 1 ? (
             history.length ? (
               <>
-                <p>{t[30]}</p>
+                <p>{user ? w[6] : t[30]}</p>
                 <section>
                   <div className="flex flex-wrap justify-between gap-5">
                     <div>
@@ -463,7 +598,18 @@ function App() {
                         ))
                       ))}
                   </div>
-                  <h3 className="mt-8">{t[20]}</h3>
+                  <div className="flex gap-2 mt-8">
+                    {[false, true].map((v) => (
+                      <button
+                        key={String(v)}
+                        aria-pressed={weekly === v}
+                        className={weekly === v ? "primary" : ""}
+                        onClick={() => W(v)}
+                      >
+                        {v ? w[7] : w[8]}
+                      </button>
+                    ))}
+                  </div>
                   <ResponsiveContainer width="100%" height={220}>
                     <AreaChart data={data}>
                       <XAxis dataKey="month" />
@@ -480,6 +626,7 @@ function App() {
                     </AreaChart>
                   </ResponsiveContainer>
                 </section>
+                <Trends history={history} lang={lang} />
                 <h3 className="my-5">{t[21]}</h3>
                 {history.map((h) => (
                   <section key={h.date} className="mb-3">

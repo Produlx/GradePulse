@@ -244,3 +244,20 @@ main {
     transition: none !important;
   }
 }
+.account {
+  margin: auto;
+  border: 1px solid var(--line);
+  width: min(420px, 94vw);
+  padding: 28px;
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: 22px;
+}
+.account::backdrop {
+  background: #12132c99;
+  backdrop-filter: blur(5px);
+}
+.account button {
+  margin-top: 16px;
+  width: 100%;
+}

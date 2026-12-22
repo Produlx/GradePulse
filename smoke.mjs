@@ -15,6 +15,9 @@ try {
   await page.route("**/api/streams", (route) =>
     route.fulfill({ json: { year: 2027, names: ["Example Studies"] } }),
   );
+  await page.route("**/auth/v1/settings", (r) =>
+    r.fulfill({ json: { external: { google: false } } }),
+  );
   await page.goto(server.resolvedUrls.local[0]);
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   const stream = page.getByLabel("A/L stream");
@@ -89,7 +92,11 @@ try {
   assert.match(await cards.last().innerText(), /At cutoff/);
   await Promise.all([page.waitForEvent("download"), click("Download card")]);
   await click("Save result");
-  await page.getByText("Personal best").waitFor();
+  await click("Save on this device only");
+  await click("Weekly");
+  await click("Monthly");
+  await page.getByText("Subject progress").waitFor();
+  await page.getByText("Personal best").first().waitFor();
   await page.getByText("Science", { exact: true }).waitFor();
   await page.context().setOffline(true);
   page.on("pageerror", (e) => console.log(e.message));
@@ -112,7 +119,7 @@ try {
     "Information & Communication Technology",
   );
   await click("Progress");
-  await page.getByText("Personal best").waitFor();
+  await page.getByText("Personal best").first().waitFor();
   await click("Study");
   await click("Start");
   await page.getByText("24:59").waitFor();

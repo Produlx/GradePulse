@@ -1,12 +1,12 @@
 # GradePulse
 
-A private-by-default, browser-local A/L study companion inspired by [A-L-Grade-helper](https://github.com/Produlx/A-L-Grade-helper).
+A private-by-default, account-optional A/L study companion inspired by [A-L-Grade-helper](https://github.com/Produlx/A-L-Grade-helper).
 
-Choose Arts, Science, Technology or Commerce first. The stream prioritizes related subjects while keeping all electives available. Enter one to three unique subject names and integer marks from 0 to 100. Set a target per subject, download a PNG or save the attempt. The [Department of Examinations grading table](https://www.doenets.lk/documents/statistics/V1_English.pdf#page=11) gives A 75–100, B 65–74, C 50–64 and S 35–49. GradePulse displays W for 0–34 (F in the table). This is a practice tool. It does not predict admission or Z-scores.
+Choose Arts, Science, Technology or Commerce first. The stream prioritizes related subjects while keeping all electives available. Enter one to three unique subject names and integer marks from 0 to 100. Set a target per subject, download a PNG or save the attempt. The [Department of Examinations grading table](https://www.doenets.lk/documents/statistics/V1_English.pdf#page=11) gives A 75–100, B 65–74, C 50–64 and S 35–49. GradePulse displays W for 0–34 (F in the table). This is a practice tool. It does not guarantee admission.
 
 Progress compares subjects in the latest attempt and plots the mean of saved attempt averages by local calendar month. Each attempt counts equally, even when subject counts differ. Personal best is the highest attempt average.
 
-Use Study to choose an exam date or run a 25-minute session. Keep the tab open for the timer. Results are stored in IndexedDB on this browser. Clearing site data erases history and preferences.
+Use Study to choose an exam date or run a 25-minute session. Keep the tab open for the timer. Local attempts stay in IndexedDB and are separate from account history. Signing in saves new attempts to Supabase. Clearing site data removes local history and preferences.
 
 ## Development
 
@@ -47,3 +47,8 @@ Source: [UGC minimum Z-scores 2025/26](https://www.ugc.ac.lk/downloads/admission
 [Department of Examinations 2025 Table 14](https://www.doenets.lk/images/resources/STAT/2025ALPOCFinal%20%20EDIT_1775557559480.pdf#page=25) provides subject counts by grade. grades2025.json stores counts in W, S, C, B, A order. Each band is modeled as a discrete uniform distribution of whole marks. GradePulse estimates each subject mean and population standard deviation, then averages the three standardized marks. Only distinct main subjects with at least 100 candidates are modeled. This sample floor is a product choice. Grade counts cannot recover the actual distribution, particularly in the tails. Estimates have not been calibrated against individual official results.
 
 Each card gives one balanced whole-mark scenario using the previous cutoff. First bring all subjects to 35, then share increases across subjects up to 100, prioritizing the largest modeled gain when tied. An official Z-score replaces the starting estimate, but the estimated gains still use historical data. Programme-specific grade requirements, attempts and future changes are not modeled.
+
+
+## Account setup
+
+The client uses a public Supabase publishable key and PKCE. Apply schema.sql once in a new project. Enable Google in the Supabase provider dashboard using an OAuth web client with the exact callback shown there. Keep the client secret exclusively in Supabase. Set the production site URL in Authentication. The app checks provider availability before showing Google. Local fallback results are never automatically uploaded. Run node auth-test.mjs after building to exercise the mocked OAuth callback and persistence flow.
