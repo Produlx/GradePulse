@@ -314,6 +314,14 @@ function App() {
             <small>GradePulse</small>
             <h3>{w[0]}</h3>
             <p>{w[17]}</p>
+            <a
+              className="underline text-sm"
+              href="/privacy.html"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Privacy
+            </a>
             {google ? (
               <button className="primary" onClick={enter}>
                 {w[1]}
@@ -711,6 +719,9 @@ function App() {
             </div>
           )}
         </motion.div>
+        <footer className="mt-8 text-center text-sm underline">
+          <a href="/privacy.html">GradePulse · Privacy</a>
+        </footer>
       </main>
     </div>
   );
