@@ -287,7 +287,7 @@ function App() {
           </div>
         </div>
       </header>
-      <Winter />
+      <Winter lang={lang} />
       <main className="wrap">
         <nav>
           {[Calculator, ChartSpline, Timer].map((Icon, i) => (

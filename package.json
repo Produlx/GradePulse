@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "test": "node --test grade.test.mjs subjects.test.mjs admissions.test.mjs",
+    "test": "node --test grade.test.mjs subjects.test.mjs admissions.test.mjs runner.test.mjs",
     "dev": "vite --configLoader native",
     "build": "tsc && vite build --configLoader native && node offline.mjs",
     "preview": "vite preview --configLoader native"

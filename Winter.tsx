@@ -1,3 +1,4 @@
+import { GiftRun, titles } from "./GiftRun";
 import { useEffect, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import "./winter.css";
@@ -6,13 +7,15 @@ function December() {
   const now = new Date();
   return now.getMonth() === 11;
 }
-export function Winter() {
+export function Winter({ lang }: { lang: number }) {
+  const [playing, play] = useState(false);
   const [active, setActive] = useState(December);
   useEffect(() => {
     let timer: number;
     function update() {
       clearTimeout(timer);
       setActive(December());
+      if (!December()) play(false);
       const now = new Date(),
         next = new Date(now);
       next.setHours(24, 0, 0, 0);
@@ -27,7 +30,12 @@ export function Winter() {
       window.removeEventListener("focus", update);
     };
   }, []);
-  return active ? <Festival /> : null;
+  return active ? (
+    <>
+      <Festival label={titles[lang]} open={() => play(true)} />
+      {playing && <GiftRun lang={lang} exit={() => play(false)} />}
+    </>
+  ) : null;
 }
 
 function Reindeer() {
@@ -124,7 +132,8 @@ function flight() {
     duration: 7 + Math.random() * 3,
   };
 }
-function Festival() {
+type Trigger = { label: string; open: () => void };
+function Festival(props: Trigger) {
   const reduced = useReducedMotion();
   const [ride, setRide] = useState(() => ({ ...flight(), id: 0 }));
   useEffect(() => {
@@ -136,8 +145,8 @@ function Festival() {
     return () => clearInterval(timer);
   }, [reduced]);
   return (
-    <div className="winter" aria-hidden="true">
-      <div className="flurries">
+    <div className="winter">
+      <div aria-hidden="true" className="flurries">
         {!reduced &&
           Array.from({ length: 64 }, (_, i) => (
             <i
@@ -165,7 +174,7 @@ function Festival() {
           </div>
         </div>
       )}
-      <Ground />
+      <Ground {...props} />
     </div>
   );
 }
@@ -205,9 +214,21 @@ function Pine() {
     </g>
   );
 }
-function Ground() {
+function Ground({ open, label }: Trigger) {
   return (
-    <div className="banks">
+    <div
+      className="banks"
+      role="button"
+      aria-label={label}
+      tabIndex={0}
+      onClick={open}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          open();
+        }
+      }}
+    >
       <svg viewBox="0 0 1200 150" preserveAspectRatio="none">
         <path
           fill="var(--drift)"
