@@ -1,3 +1,4 @@
+import { CloudFriend, Greeting } from "./CloudFriend";
 import { Trends, words } from "./Progress";
 import {
   db,
@@ -123,6 +124,18 @@ function App() {
     [prompting, Q] = useState<Result | null | false>(false),
     [weekly, W] = useState(false);
   const w = words[lang];
+  const [greeting, greet] = useState<"welcome" | "bye" | null>(null);
+  useEffect(() => {
+    if (sessionStorage.getItem("gp.bye")) {
+      sessionStorage.removeItem("gp.bye");
+      greet("bye");
+    }
+  }, []);
+  useEffect(() => {
+    if (!greeting) return;
+    const timer = setTimeout(() => greet(null), 2800);
+    return () => clearTimeout(timer);
+  }, [greeting]);
   useEffect(() => {
     googleAvailable()
       .then(G)
@@ -136,11 +149,17 @@ function App() {
           if (
             event === "SIGNED_OUT" ||
             (event === "SIGNED_IN" && session?.user.id !== id)
-          )
+          ) {
+            if (event === "SIGNED_OUT" && id)
+              sessionStorage.setItem("gp.bye", "1");
             location.replace("/");
+          }
         });
         unsubscribe = () => data.subscription.unsubscribe();
-        if (returning) P(1);
+        if (returning) {
+          P(1);
+          greet("welcome");
+        }
         const attempts = id
           ? await readAll(id)
           : await get<Result[]>("results");
@@ -232,6 +251,7 @@ function App() {
   return (
     <div className={dark ? "app dark" : "app"}>
       <Sky />
+      {greeting && <Greeting lang={lang} bye={greeting === "bye"} />}
       <header>
         <div className="wrap flex items-center justify-between gap-2">
           <strong className="flex items-center gap-2">
@@ -306,11 +326,13 @@ function App() {
         {prompting !== false && (
           <dialog
             className="account"
+            aria-label={w[0]}
             ref={(node) => {
               if (node && !node.open) node.showModal();
             }}
             onCancel={() => Q(false)}
           >
+            <CloudFriend />
             <small>GradePulse</small>
             <h3>{w[0]}</h3>
             <p>{w[17]}</p>

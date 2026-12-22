@@ -1,0 +1,106 @@
+.account {
+  text-align: center;
+}
+.friend {
+  display: block;
+  width: 190px;
+  max-width: 75%;
+  margin: 0 auto 12px;
+}
+.hello {
+  display: flex;
+  align-items: center;
+  position: fixed;
+  z-index: 80;
+  top: 18px;
+  left: 50%;
+  translate: -50% 0;
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 42px #26196724;
+  padding: 12px 22px 12px 10px;
+  max-width: 94vw;
+  width: max-content;
+  pointer-events: none;
+}
+.hello .friend {
+  width: 105px;
+  margin: 0 5px 0 0;
+  flex: none;
+}
+@keyframes gp-arrive {
+  0% {
+    opacity: 0;
+    transform: translateY(15px) scale(0.95);
+  }
+  70% {
+    transform: translateY(-3px) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes gp-hover {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes gp-wave {
+  0%,
+  100% {
+    transform: rotate(-12deg);
+  }
+  50% {
+    transform: rotate(23deg);
+  }
+}
+@keyframes gp-stars {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+@keyframes gp-away {
+  to {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.96);
+  }
+}
+@keyframes gp-bye {
+  to {
+    opacity: 0;
+    transform: translate(32px, -12px) rotate(9deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .account[open] {
+    animation: gp-arrive 0.38s ease-out;
+  }
+  .hello {
+    animation:
+      gp-arrive 0.38s ease-out,
+      gp-away 0.32s 2.4s ease-in forwards;
+  }
+  .friend-float {
+    animation: gp-hover 2.2s ease-in-out infinite;
+  }
+  .friend-stars {
+    transform-origin: center;
+    animation: gp-stars 2s ease-in-out infinite;
+  }
+  .wave {
+    transform-origin: 162px 99px;
+    animation: gp-wave 0.6s ease-in-out 3;
+  }
+  .farewell .friend {
+    animation: gp-bye 0.5s 2s ease-in forwards;
+  }
+}

@@ -47,7 +47,9 @@ try {
   await p.getByRole("spinbutton").fill("71");
   const click = (name) => p.getByRole("button", { name, exact: true }).click();
   await click("Save result");
+  await p.locator("dialog .friend").waitFor();
   await click("Continue with Google");
+  await p.locator(".hello.welcome").waitFor();
   await p.getByText("Subject progress").waitFor();
   assert.equal(records.length, 1);
   assert.equal(records[0].result.rows[0].mark, "71");
@@ -58,6 +60,17 @@ try {
   await click("Delete");
   await p.getByText(/Save a result/).waitFor();
   assert.equal(records.length, 0);
+  await click("Sign out");
+  await p.locator(".hello.farewell").waitFor();
+  await p.locator(".hello").waitFor({ state: "detached" });
+  await p.emulateMedia({ reducedMotion: "reduce" });
+  await click("Sign in / Sign up");
+  assert.equal(
+    await p
+      .locator("dialog .wave")
+      .evaluate((el) => getComputedStyle(el).animationName),
+    "none",
+  );
   console.log("Mock OAuth return, automatic save, reload, deletion passed");
 } finally {
   await browser.close();
