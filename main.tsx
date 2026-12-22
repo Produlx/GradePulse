@@ -2,6 +2,7 @@ import { SubjectInput } from "./SubjectInput";
 import {
   identity,
   streams,
+  additions,
   streamName,
   chooseStream,
   streamLabel,
@@ -65,6 +66,31 @@ function App() {
     [ready, Ready] = useState(false),
     [error, E] = useState(false),
     [busy, B] = useState(false);
+  const [extra, setExtra] = useState<string[]>(() => {
+    try {
+      return additions(JSON.parse(pref("extra-streams", "[]")));
+    } catch {
+      return [];
+    }
+  });
+  const [reportYear, setReportYear] = useState<number | null>(null);
+  useEffect(() => {
+    fetch("/api/streams", {
+      cache: "no-store",
+      signal: AbortSignal.timeout(23000),
+    })
+      .then(async (response) => {
+        if (!response.ok) throw Error();
+        const data = await response.json();
+        if (!Array.isArray(data.names) || !Number.isInteger(data.year))
+          throw Error();
+        const merged = additions([...extra, ...data.names]);
+        remember("extra-streams", JSON.stringify(merged));
+        setExtra(merged);
+        setReportYear(data.year);
+      })
+      .catch(() => setReportYear(0));
+  }, []);
   const [stream, setStream] = useState("");
   const [exam, Exam] = useState(pref("exam")),
     [left, T] = useState(1500),
@@ -224,13 +250,41 @@ function App() {
                       <option disabled value="">
                         {chooseStream[lang]}
                       </option>
-                      {streams.map((s) => (
+                      {[
+                        ...streams,
+                        ...extra.map((n) => ({
+                          id: "report:" + n,
+                          names: [n, n, n],
+                        })),
+                      ].map((s) => (
                         <option key={s.id} value={s.id}>
                           {s.names[lang]}
                         </option>
                       ))}
                     </select>
                   </label>
+                  <a
+                    className="block text-sm mb-3 underline"
+                    href="https://www.doenets.lk/statistics"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {reportYear === null
+                      ? [
+                          "Checking streams…",
+                          "විෂය ධාරා පරීක්ෂා කරමින්…",
+                          "பிரிவுகள் சரிபார்க்கப்படுகின்றன…",
+                        ][lang]
+                      : reportYear
+                        ? ["Exam report", "විභාග වාර්තාව", "பரீட்சை அறிக்கை"][lang] +
+                          " · " +
+                          reportYear
+                        : [
+                            "Using saved streams",
+                            "සුරැකි විෂය ධාරා",
+                            "சேமித்த பிரிவுகள்",
+                          ][lang]}
+                  </a>
                   <fieldset
                     disabled={!stream}
                     className="min-w-0 disabled:opacity-50"

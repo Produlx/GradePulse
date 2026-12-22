@@ -37,3 +37,36 @@ test("stream ordering keeps every elective searchable", () => {
     assert.equal(suggest("ICT", [], stream)[0].code, "20");
   }
 });
+import { parseStreams, latest } from "./report.js";
+import { additions, streamName } from "./subjects.ts";
+test("report adds new streams and skips aliases and non-stream rows", () => {
+  const page =
+    "Performance of All Candidates by Subject Stream\n" +
+    [
+      "Bio Science",
+      "Physical Science",
+      "Commerce",
+      "Arts",
+      "Engineering Technology",
+      "Bio Systems Technology",
+      "Example Studies",
+      "None",
+    ]
+      .map((s, i) => i + 1 + ". " + s + " 100 40 40.00")
+      .join("\n");
+  assert.deepEqual(additions(parseStreams([page])), ["Example Studies"]);
+  assert.equal(streamName("report:Example Studies", 2), "Example Studies");
+  assert.throws(() => parseStreams(["Unrecognized report"]));
+  assert.throws(() =>
+    latest([
+      {
+        title: { en: "Performance of Candidates A/L 2027" },
+        links: [
+          {
+            link: { en: "https://example.com/images/resources/STAT/test.pdf" },
+          },
+        ],
+      },
+    ]),
+  );
+});

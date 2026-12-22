@@ -12,10 +12,15 @@ try {
   page.setDefaultTimeout(5000);
   const click = (name) =>
     page.getByRole("button", { name, exact: true }).click();
+  await page.route("**/api/streams", (route) =>
+    route.fulfill({ json: { year: 2027, names: ["Example Studies"] } }),
+  );
   await page.goto(server.resolvedUrls.local[0]);
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   const stream = page.getByLabel("A/L stream");
   assert(await page.getByLabel("Subject 1").isDisabled());
+  await stream.selectOption("report:Example Studies");
+  await page.unroute("**/api/streams");
   for (const choice of ["arts", "technology", "commerce", "science"]) {
     await stream.selectOption(choice);
     assert(await page.getByLabel("Subject 1").isEnabled());
@@ -35,6 +40,7 @@ try {
   page.on("requestfailed", (r) => console.log(r.url(), r.failure()));
   await page.reload();
   console.log((await page.locator("body").innerText()).slice(0, 120));
+  await stream.selectOption("report:Example Studies");
   await stream.selectOption("science");
   const input = page.getByRole("combobox", { name: "Subject 1" });
   await input.click();

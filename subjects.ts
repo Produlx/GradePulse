@@ -224,6 +224,34 @@ export function suggest(value: string, used: string[], stream = "") {
 
 export const streams = [
   {
+    id: "bio",
+    names: ["Biological Science", "ජීව විද්‍යා", "உயிரியல் விஞ்ஞானம்"],
+    codes: "09 02 01 08",
+  },
+  {
+    id: "physical",
+    names: ["Physical Science", "භෞතික විද්‍යා", "பௌதிக விஞ்ஞானம்"],
+    codes: "10 01 02 20 11 07",
+  },
+  {
+    id: "engineering",
+    names: [
+      "Engineering Technology",
+      "ඉංජිනේරු තාක්ෂණවේදය",
+      "பொறியியல் தொழில்நுட்பவியல்",
+    ],
+    codes: "65 67 20",
+  },
+  {
+    id: "biosystems",
+    names: [
+      "Biosystems Technology",
+      "ජෛව පද්ධති තාක්ෂණවේදය",
+      "உயிர்முறைமைகள் தொழில்நுட்பவியல்",
+    ],
+    codes: "66 67 20",
+  },
+  {
     id: "arts",
     names: ["Arts", "කලා", "கலை"],
     codes:
@@ -252,5 +280,29 @@ export const chooseStream = [
   "முதலில் உங்கள் பிரிவைத் தேர்ந்தெடுக்கவும்",
 ];
 export function streamName(id: string, lang: number) {
-  return streams.find((s) => s.id === id)?.names[lang];
+  return (
+    streams.find((s) => s.id === id)?.names[lang] ??
+    (id.startsWith("report:") ? id.slice(7) : "")
+  );
+}
+
+export function additions(names: unknown): string[] {
+  if (!Array.isArray(names)) return [];
+  const key = (v: string) =>
+    v
+      .toLowerCase()
+      .replace(/\s+/g, "")
+      .replace(/stream$/, "")
+      .replace(/^bioscience$/, "biologicalscience");
+  const seen = new Set(streams.map((s) => key(s.names[0])));
+  return names.filter((n) => {
+    if (
+      typeof n !== "string" ||
+      !/^[A-Za-z][A-Za-z &()/-]{1,64}$/.test(n) ||
+      seen.has(key(n))
+    )
+      return false;
+    seen.add(key(n));
+    return true;
+  });
 }
