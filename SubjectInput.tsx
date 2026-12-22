@@ -24,11 +24,15 @@ export function SubjectInput({
     highlight(-1);
   }
   useEffect(() => {
+    if (visible && active < 0) {
+      const list = document.getElementById(id + "-list");
+      if (list) list.scrollTop = 0;
+    }
     if (visible && active >= 0)
       document
         .getElementById(id + "-" + active)
         ?.scrollIntoView({ block: "nearest" });
-  }, [active, visible, id]);
+  }, [active, visible, id, value]);
   return (
     <div className="subject">
       <label htmlFor={id}>{label}</label>
@@ -48,6 +52,7 @@ export function SubjectInput({
         maxLength={96}
         value={value}
         onFocus={() => show(true)}
+        onClick={() => show(true)}
         onBlur={() => {
           show(false);
           highlight(-1);
@@ -75,7 +80,7 @@ export function SubjectInput({
                   : active - 1,
             );
           }
-          if (visible && e.key === "Enter") {
+          if (visible && (active >= 0 || value.trim()) && e.key === "Enter") {
             e.preventDefault();
             choose(options[active] ? active : 0);
           }

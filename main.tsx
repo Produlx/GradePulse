@@ -475,4 +475,4 @@ function App() {
 }
 createRoot(document.getElementById("root")!).render(<App />);
 if (import.meta.env.PROD && "serviceWorker" in navigator)
-  navigator.serviceWorker.register("/sw.js");
+  navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" });

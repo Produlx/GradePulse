@@ -187,14 +187,24 @@ export function identity(value: string) {
 export function suggest(value: string, used: string[]) {
   const q = normalize(value),
     skip = new Set(used.map(identity));
-  if (!q) return [];
+  if (!q)
+    return subjects
+      .filter((s) => !skip.has(s.code))
+      .sort((a, b) => a.names[0].localeCompare(b.names[0]));
   return subjects
     .filter((s) => !skip.has(s.code))
     .map((s) => ({
       s,
       rank: Math.min(
         ...s.keys.map((k) =>
-          k === q ? 0 : k.startsWith(q) ? 1 : k.includes(q) ? 2 : 3,
+          k === q
+            ? 0
+            : k.startsWith(q)
+              ? 1
+              : k.includes(q) ||
+                  k.replaceAll(" ", "").includes(q.replaceAll(" ", ""))
+                ? 2
+                : 3,
         ),
       ),
     }))

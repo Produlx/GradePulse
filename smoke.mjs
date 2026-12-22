@@ -29,6 +29,8 @@ try {
   await page.reload();
   console.log((await page.locator("body").innerText()).slice(0, 120));
   const input = page.getByRole("combobox", { name: "Subject 1" });
+  await input.click();
+  assert.equal(await page.locator("li[role=option]").count(), 64);
   await input.fill("phy");
   await input.press("ArrowDown");
   await input.press("Enter");
@@ -63,4 +65,3 @@ try {
   await browser?.close();
   await server.close();
 }
-

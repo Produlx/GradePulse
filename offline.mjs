@@ -11,8 +11,28 @@ writeFileSync(
   "dist/sw.js",
   `
 const key='gradepulse-${Date.now()}'
-self.oninstall=e=>e.waitUntil(caches.open(key).then(c=>c.addAll(${JSON.stringify(urls)})))
-self.onactivate=e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('gradepulse-')&&k!==key).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))
-self.onfetch=e=>{if(e.request.method==='GET')e.respondWith(caches.open(key).then(async c=>await c.match(e.request,{ignoreVary:true})||fetch(e.request)))}
+self.oninstall = event => event.waitUntil(
+  caches.open(key).then(cache => cache.addAll(${JSON.stringify(urls)}.map(url=>new Request(url,{cache:'reload'}))))
+    .then(()=>self.skipWaiting())
+)
+self.onactivate = event => event.waitUntil(
+  caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('gradepulse-')&&k!==key).map(k=>caches.delete(k))))
+    .then(()=>self.clients.claim())
+)
+self.onfetch = event => {
+  const request=event.request
+  if(request.method!=='GET'||new URL(request.url).origin!==location.origin)return
+  event.respondWith((async()=>{
+    const cache=await caches.open(key)
+    if(request.mode==='navigate'){
+      try {
+        const response=await fetch(request,{cache:'no-store'})
+        if(response.status<500)return response
+      } catch {}
+      return await cache.match('/',{ignoreVary:true}) || Response.error()
+    }
+    return await cache.match(request,{ignoreVary:true}) || fetch(request)
+  })())
+}
 `,
 );
