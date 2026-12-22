@@ -1,3 +1,4 @@
+import { Profile } from "./Profile";
 import { CloudFriend, Greeting } from "./CloudFriend";
 import { Trends, words } from "./Progress";
 import {
@@ -273,6 +274,15 @@ function App() {
             <button aria-label={t[34]} onClick={() => D(!dark)}>
               {dark ? <Sun /> : <Moon />}
             </button>
+            {user && (
+              <Profile
+                user={user}
+                count={history.length}
+                lang={lang}
+                progress={() => P(1)}
+                onError={() => E(true)}
+              />
+            )}
           </div>
         </div>
       </header>
@@ -286,16 +296,7 @@ function App() {
           ))}
         </nav>
         <div className="flex flex-wrap gap-2 justify-end mb-4">
-          {user ? (
-            <button
-              onClick={async () => {
-                const { error } = await db.auth.signOut({ scope: "local" });
-                if (error) E(true);
-              }}
-            >
-              {w[2]}
-            </button>
-          ) : (
+          {!user && (
             <button
               onClick={() => {
                 Q(null);

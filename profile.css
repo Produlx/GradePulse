@@ -1,0 +1,130 @@
+.profile {
+  position: relative;
+  min-width: 0;
+}
+.profile-toggle {
+  border-radius: 40px;
+  padding: 5px 11px 5px 6px;
+  max-width: 240px;
+}
+.profile-toggle span:nth-child(2) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.profile-toggle svg {
+  transition: transform 0.2s;
+  color: var(--accent);
+}
+.profile-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.portrait {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #805af0, #3f38a3);
+  color: white;
+  flex: none;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 2px var(--panel),
+    0 0 0 3px #9885ff70;
+}
+.portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.profile-pop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 12px);
+  width: min(280px, 92vw);
+  padding: 8px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: 0 16px 44px #21184629;
+  border-radius: 22px;
+  z-index: 60;
+  transform-origin: 90% 0;
+  animation: gp-arrive 0.28s ease-out;
+}
+.profile-top {
+  background: linear-gradient(120deg, #5941cb, #8162ed);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 14px;
+  border-radius: 16px;
+  color: white;
+  margin-bottom: 6px;
+}
+.profile-top b {
+  overflow-wrap: anywhere;
+  max-height: 5em;
+  overflow: auto;
+}
+.profile-top svg {
+  color: #ffdf94;
+  flex: none;
+  margin-left: auto;
+}
+.profile-pop button {
+  border: 0;
+  justify-content: start;
+  width: 100%;
+  gap: 12px;
+}
+.profile-pop button:hover,
+.profile-pop button:focus-visible {
+  background: var(--bg);
+}
+.profile-pop button svg {
+  color: var(--accent);
+}
+.profile-pop button:last-child,
+.profile-pop button:last-child svg {
+  color: #c22f60;
+}
+.dark .profile-pop button:last-child,
+.dark .profile-pop button:last-child svg {
+  color: #ff98ba;
+}
+.profile-detail .portrait {
+  width: 84px;
+  height: 84px;
+  margin: 22px auto 16px;
+  font-size: 32px;
+}
+.profile-detail .profile-close {
+  position: absolute;
+  width: 38px;
+  padding: 4px;
+  min-height: 38px;
+  right: 12px;
+  top: 12px;
+  margin: 0;
+}
+@media (max-width: 620px) {
+  header:has(.profile) strong {
+    font-size: 0;
+    gap: 0;
+  }
+  header:has(.profile) .wrap > div {
+    min-width: 0;
+  }
+  header:has(.profile) select {
+    width: 82px;
+    flex: none;
+  }
+  .profile-toggle {
+    max-width: 100%;
+    gap: 6px;
+  }
+  .profile-toggle svg {
+    width: 14px;
+  }
+}

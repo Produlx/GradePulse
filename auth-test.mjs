@@ -31,7 +31,13 @@ try {
           refresh_token: "test",
           expires_in: 3600,
           token_type: "bearer",
-          user: { id: "student" },
+          user: {
+            id: "student",
+            user_metadata: {
+              full_name: "Demo Student",
+              picture: "https://lh3.googleusercontent.com/test-avatar",
+            },
+          },
         },
       });
     if (url.pathname.endsWith("/attempts")) {
@@ -41,6 +47,9 @@ try {
     }
     return route.fulfill({ status: 204 });
   });
+  await p.route("https://lh3.googleusercontent.com/test-avatar", (route) =>
+    route.fulfill({ path: "public/192.png", contentType: "image/png" }),
+  );
   await p.goto(home);
   await p.getByLabel("A/L stream").selectOption("science");
   await p.locator("article input").first().fill("Physics");
@@ -54,13 +63,25 @@ try {
   assert.equal(records.length, 1);
   assert.equal(records[0].result.rows[0].mark, "71");
   await p.reload();
-  await click("Progress");
+  await click("Demo Student");
+  await click("My profile");
+  await p.locator("dialog[open] img").waitFor();
+  await click("Close");
+  await p.setViewportSize({ width: 360, height: 800 });
+  await click("Demo Student");
+  assert(
+    await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  );
+  await click("My progress");
   await p.getByText("Subject progress").waitFor();
   p.once("dialog", (d) => d.accept());
   await click("Delete");
   await p.getByText(/Save a result/).waitFor();
   assert.equal(records.length, 0);
-  await click("Sign out");
+  await click("Demo Student");
+  await p.keyboard.press("Escape");
+  await click("Demo Student");
+  await click("Log out");
   await p.locator(".hello.farewell").waitFor();
   await p.locator(".hello").waitFor({ state: "detached" });
   await p.emulateMedia({ reducedMotion: "reduce" });
