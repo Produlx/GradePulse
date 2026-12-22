@@ -1,5 +1,11 @@
 import { SubjectInput } from "./SubjectInput";
-import { identity } from "./subjects";
+import {
+  identity,
+  streams,
+  streamName,
+  chooseStream,
+  streamLabel,
+} from "./subjects";
 import "./subject.css";
 import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
@@ -31,7 +37,7 @@ import { labels } from "./labels";
 import "./style.css";
 const blank = () => ({ name: "", mark: "", target: "A" as keyof typeof goals });
 type Row = ReturnType<typeof blank>;
-type Result = { rows: Row[]; date: number; avg: number };
+type Result = { stream?: string; rows: Row[]; date: number; avg: number };
 const languages = ["en", "si", "ta"];
 function pref(key: string, initial = "") {
   try {
@@ -59,6 +65,7 @@ function App() {
     [ready, Ready] = useState(false),
     [error, E] = useState(false),
     [busy, B] = useState(false);
+  const [stream, setStream] = useState("");
   const [exam, Exam] = useState(pref("exam")),
     [left, T] = useState(1500),
     [end, End] = useState(0);
@@ -107,7 +114,7 @@ function App() {
     Number.isInteger(+r.mark) &&
     +r.mark >= 0 &&
     +r.mark <= 100;
-  const complete = rows.every(valid),
+  const complete = !!stream && rows.every(valid),
     ok =
       complete &&
       rows.every((r) => r.name.trim()) &&
@@ -145,6 +152,7 @@ function App() {
       ctx.fillText(s, x, y, w);
     }
     line("GradePulse   /   A/L", 60, 90, 650, 45);
+    line(streamName(stream, lang) ?? "", 60, 145, 960, 32, "#89f5d7");
     line(today, 810, 90, 235, 33);
     rows.forEach((r, i) => {
       line(r.name, 60, 220 + i * 115, 600);
@@ -206,96 +214,124 @@ function App() {
               <p>{t[4]}</p>
               <div className="layout">
                 <section>
-                  {rows.map((r, i) => {
-                    function change(p: Partial<Row>) {
-                      R(rows.map((x, j) => (j === i ? { ...x, ...p } : x)));
-                    }
-                    const n = +r.mark,
-                      next = Object.values(goals)
-                        .reverse()
-                        .find((x) => x > n);
-                    return (
-                      <article key={i}>
-                        <div className="inputs">
-                          <SubjectInput
-                            label={t[5] + " " + (i + 1)}
-                            value={r.name}
-                            lang={lang}
-                            used={rows
-                              .filter((x) => x !== r)
-                              .map((x) => x.name)}
-                            onChange={(name) => change({ name })}
-                          />
-                          <label>
-                            {t[6]}
-                            <input
-                              type="number"
-                              inputMode="numeric"
-                              min="0"
-                              max="100"
-                              placeholder="0–100"
-                              value={r.mark}
-                              onChange={(e) => change({ mark: e.target.value })}
+                  <label className="stream-choice">
+                    {streamLabel[lang]}
+                    <select
+                      required
+                      value={stream}
+                      onChange={(e) => setStream(e.target.value)}
+                    >
+                      <option disabled value="">
+                        {chooseStream[lang]}
+                      </option>
+                      {streams.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.names[lang]}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <fieldset
+                    disabled={!stream}
+                    className="min-w-0 disabled:opacity-50"
+                  >
+                    {rows.map((r, i) => {
+                      function change(p: Partial<Row>) {
+                        R(rows.map((x, j) => (j === i ? { ...x, ...p } : x)));
+                      }
+                      const n = +r.mark,
+                        next = Object.values(goals)
+                          .reverse()
+                          .find((x) => x > n);
+                      return (
+                        <article key={i}>
+                          <div className="inputs">
+                            <SubjectInput
+                              stream={stream}
+                              label={t[5] + " " + (i + 1)}
+                              value={r.name}
+                              lang={lang}
+                              used={rows
+                                .filter((x) => x !== r)
+                                .map((x) => x.name)}
+                              onChange={(name) => change({ name })}
                             />
-                          </label>
-                          <label>
-                            {t[7]}
-                            <select
-                              value={r.target}
-                              onChange={(e) =>
-                                change({
-                                  target: e.target.value as Row["target"],
-                                })
-                              }
-                            >
-                              {Object.keys(goals).map((g) => (
-                                <option key={g}>{g}</option>
-                              ))}
-                            </select>
-                          </label>
-                          {rows.length > 1 && (
-                            <button
-                              aria-label={t[33]}
-                              onClick={() => R(rows.filter((x) => x !== r))}
-                            >
-                              <X />
-                            </button>
-                          )}
-                        </div>
-                        {valid(r) && (
-                          <div className="mt-4">
-                            <div className="track">
-                              <motion.div animate={{ width: n + "%" }} />
-                            </div>
-                            <p>
-                              {gap(n, r.target)
-                                ? gap(n, r.target) + " " + t[14]
-                                : t[13]}{" "}
-                              {next &&
-                                " · " +
-                                  t[35] +
-                                  " " +
-                                  grade(next) +
-                                  " (+" +
-                                  (next - n) +
-                                  ")"}
-                            </p>
+                            <label>
+                              {t[6]}
+                              <input
+                                type="number"
+                                inputMode="numeric"
+                                min="0"
+                                max="100"
+                                placeholder="0–100"
+                                value={r.mark}
+                                onChange={(e) =>
+                                  change({ mark: e.target.value })
+                                }
+                              />
+                            </label>
+                            <label>
+                              {t[7]}
+                              <select
+                                value={r.target}
+                                onChange={(e) =>
+                                  change({
+                                    target: e.target.value as Row["target"],
+                                  })
+                                }
+                              >
+                                {Object.keys(goals).map((g) => (
+                                  <option key={g}>{g}</option>
+                                ))}
+                              </select>
+                            </label>
+                            {rows.length > 1 && (
+                              <button
+                                aria-label={t[33]}
+                                onClick={() => R(rows.filter((x) => x !== r))}
+                              >
+                                <X />
+                              </button>
+                            )}
                           </div>
-                        )}
-                      </article>
-                    );
-                  })}
-                  {rows.length < 3 && (
-                    <button onClick={() => R([...rows, blank()])}>
-                      <Plus />
-                      {t[8]}
-                    </button>
-                  )}
-                  <p>{t[12]}</p>
+                          {valid(r) && (
+                            <div className="mt-4">
+                              <div className="track">
+                                <motion.div animate={{ width: n + "%" }} />
+                              </div>
+                              <p>
+                                {gap(n, r.target)
+                                  ? gap(n, r.target) + " " + t[14]
+                                  : t[13]}{" "}
+                                {next &&
+                                  " · " +
+                                    t[35] +
+                                    " " +
+                                    grade(next) +
+                                    " (+" +
+                                    (next - n) +
+                                    ")"}
+                              </p>
+                            </div>
+                          )}
+                        </article>
+                      );
+                    })}
+                    {rows.length < 3 && (
+                      <button onClick={() => R([...rows, blank()])}>
+                        <Plus />
+                        {t[8]}
+                      </button>
+                    )}
+                    <p>{t[12]}</p>
+                  </fieldset>
                 </section>
                 <aside>
                   <div className="hero">
-                    <b>{t[38]}</b>
+                    <b>
+                      {t[38]}
+                      {stream && " · " + streamName(stream, lang)}
+                    </b>
                     <motion.h2
                       aria-live="polite"
                       key={avg}
@@ -323,7 +359,10 @@ function App() {
                     className="primary"
                     disabled={!ok || busy || !ready}
                     onClick={() =>
-                      save([{ rows, date: Date.now(), avg }, ...history])
+                      save([
+                        { stream, rows, date: Date.now(), avg },
+                        ...history,
+                      ])
                     }
                   >
                     <Bookmark />
@@ -389,6 +428,7 @@ function App() {
                 <h3 className="my-5">{t[21]}</h3>
                 {history.map((h) => (
                   <section key={h.date} className="mb-3">
+                    {h.stream && <b>{streamName(h.stream, lang)}</b>}
                     <div className="flex items-center justify-between">
                       <b>
                         {new Date(h.date).toLocaleString(languages[lang])} ·{" "}

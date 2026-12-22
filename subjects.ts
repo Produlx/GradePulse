@@ -184,13 +184,22 @@ export function identity(value: string) {
     subjects.find((s) => s.names.some((n) => normalize(n) === key))?.code ?? key
   );
 }
-export function suggest(value: string, used: string[]) {
+export function suggest(value: string, used: string[], stream = "") {
+  const codes = streams.find((s) => s.id === stream)?.codes.split(" ") ?? [];
+  function priority(code: string) {
+    const index = codes.indexOf(code);
+    return index < 0 ? codes.length : index;
+  }
   const q = normalize(value),
     skip = new Set(used.map(identity));
   if (!q)
     return subjects
       .filter((s) => !skip.has(s.code))
-      .sort((a, b) => a.names[0].localeCompare(b.names[0]));
+      .sort(
+        (a, b) =>
+          priority(a.code) - priority(b.code) ||
+          a.names[0].localeCompare(b.names[0]),
+      );
   return subjects
     .filter((s) => !skip.has(s.code))
     .map((s) => ({
@@ -209,6 +218,39 @@ export function suggest(value: string, used: string[]) {
       ),
     }))
     .filter((x) => x.rank < 3)
-    .sort((a, b) => a.rank - b.rank)
+    .sort((a, b) => a.rank - b.rank || priority(a.s.code) - priority(b.s.code))
     .map((x) => x.s);
+}
+
+export const streams = [
+  {
+    id: "arts",
+    names: ["Arts", "කලා", "கலை"],
+    codes:
+      "71 72 73 25 22 23 21 24 29 51 52 53 54 55 56 57 58 59 41 42 43 44 45 46 47 48 49 74 75 78 79 81 82 83 84 86 87 88 25A 25B 25C 28",
+  },
+  {
+    id: "science",
+    names: ["Science", "විද්‍යා", "விஞ்ஞானம்"],
+    codes: "01 02 09 10 08 07 11 20",
+  },
+  {
+    id: "technology",
+    names: ["Technology", "තාක්ෂණවේදය", "தொழில்நுட்பம்"],
+    codes: "65 66 67 20 14 15 16 17 18 19",
+  },
+  {
+    id: "commerce",
+    names: ["Commerce", "වාණිජ", "வர்த்தகம்"],
+    codes: "33 32 21 31 20",
+  },
+];
+export const streamLabel = ["A/L stream", "උසස් පෙළ විෂය ධාරාව", "உயர்தரப் பிரிவு"];
+export const chooseStream = [
+  "Choose your stream first",
+  "පළමුව විෂය ධාරාව තෝරන්න",
+  "முதலில் உங்கள் பிரிவைத் தேர்ந்தெடுக்கவும்",
+];
+export function streamName(id: string, lang: number) {
+  return streams.find((s) => s.id === id)?.names[lang];
 }

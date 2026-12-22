@@ -24,3 +24,16 @@ test("prefixes, aliases and exclusion", () => {
   );
   assert.deepEqual(suggest("custom subject", []), []);
 });
+test("stream ordering keeps every elective searchable", () => {
+  for (const [stream, first] of [
+    ["commerce", "33"],
+    ["technology", "65"],
+    ["arts", "71"],
+    ["science", "01"],
+  ]) {
+    const list = suggest("", [], stream);
+    assert.equal(list.length, 64);
+    assert.equal(list[0].code, first);
+    assert.equal(suggest("ICT", [], stream)[0].code, "20");
+  }
+});

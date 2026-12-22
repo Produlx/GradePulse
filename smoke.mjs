@@ -14,6 +14,12 @@ try {
     page.getByRole("button", { name, exact: true }).click();
   await page.goto(server.resolvedUrls.local[0]);
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  const stream = page.getByLabel("A/L stream");
+  assert(await page.getByLabel("Subject 1").isDisabled());
+  for (const choice of ["arts", "technology", "commerce", "science"]) {
+    await stream.selectOption(choice);
+    assert(await page.getByLabel("Subject 1").isEnabled());
+  }
   for (const [i, name] of ["Maths", "Physics", "Chemistry"].entries()) {
     if (i) await click("Add subject");
     await page.getByLabel("Subject " + (i + 1)).fill(name);
@@ -23,11 +29,13 @@ try {
   await Promise.all([page.waitForEvent("download"), click("Download card")]);
   await click("Save result");
   await page.getByText("Personal best").waitFor();
+  await page.getByText("Science", { exact: true }).waitFor();
   await page.context().setOffline(true);
   page.on("pageerror", (e) => console.log(e.message));
   page.on("requestfailed", (r) => console.log(r.url(), r.failure()));
   await page.reload();
   console.log((await page.locator("body").innerText()).slice(0, 120));
+  await stream.selectOption("science");
   const input = page.getByRole("combobox", { name: "Subject 1" });
   await input.click();
   assert.equal(await page.locator("li[role=option]").count(), 64);

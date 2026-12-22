@@ -2,7 +2,7 @@
 
 A private-by-default, browser-local A/L study companion inspired by [A-L-Grade-helper](https://github.com/Produlx/A-L-Grade-helper).
 
-Enter one to three unique subject names and integer marks from 0 to 100. Set a target per subject, download a PNG or save the attempt. The thresholds match the original script (A 75, B 65, C 55, S 35, W below 35). This is a practice tool. It does not predict admission or Z-scores.
+Choose Arts, Science, Technology or Commerce first. The stream prioritizes related subjects while keeping all electives available. Enter one to three unique subject names and integer marks from 0 to 100. Set a target per subject, download a PNG or save the attempt. The thresholds match the original script (A 75, B 65, C 55, S 35, W below 35). This is a practice tool. It does not predict admission or Z-scores.
 
 Progress compares subjects in the latest attempt and plots the mean of saved attempt averages by local calendar month. Each attempt counts equally, even when subject counts differ. Personal best is the highest attempt average.
 
@@ -27,3 +27,4 @@ Vercel tracks main and runs `npm test && npm run build` before publishing dist t
 Type part of a name in English, Sinhala or Tamil, an abbreviation such as ICT or SFT, or a two-digit code. Tap a match or use the arrow keys and Enter. Escape keeps your own text. Suggestions are stored offline and omit subjects selected in other rows.
 
 The 64 entries follow the [Department of Examinations 2026 amended timetable](https://www.doenets.lk/images/resources/NEWS/AL_Time_Table%20_2026_Ameded_1785138793924.pdf), including separate History papers, General English and the Common General Test. Sinhala and Tamil labels are app translations. The calculator treats every entry as a practice score.
+

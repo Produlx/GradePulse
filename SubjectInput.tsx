@@ -4,19 +4,21 @@ export function SubjectInput({
   value,
   label,
   lang,
+  stream,
   used,
   onChange,
 }: {
   value: string;
   label: string;
   lang: number;
+  stream: string;
   used: string[];
   onChange: (s: string) => void;
 }) {
   const id = useId(),
     [open, show] = useState(false),
     [active, highlight] = useState(-1);
-  const options = suggest(value, used),
+  const options = suggest(value, used, stream),
     visible = open && options.length > 0;
   function choose(i: number) {
     onChange(options[i].names[lang]);

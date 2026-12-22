@@ -44,3 +44,16 @@
 .inputs:has(.subject) {
   grid-template-columns: 1fr 1fr auto;
 }
+.stream-choice {
+  margin: 0 0 16px;
+  color: var(--ink);
+  font-size: 16px;
+}
+.stream-choice select:invalid {
+  color: var(--dim);
+  border-color: var(--accent);
+}
+fieldset:disabled input,
+fieldset:disabled select {
+  cursor: not-allowed;
+}
