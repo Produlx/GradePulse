@@ -17,3 +17,7 @@ Use Node 24 and npm. Run `npm ci`, then `npm run dev`. Run `npm test` for gradin
 Serve dist at the root of an HTTPS origin or use `npm run preview` on localhost. Open once online and allow the service worker to finish caching. Use Install app or Add to Home Screen in a supporting browser. Development mode does not register a service worker.
 
 English, Sinhala and Tamil labels live in labels.ts. Native-speaker review is welcome.
+
+## Production
+
+Vercel tracks main and runs `npm test && npm run build` before publishing dist to [GradePulse](https://gradepulse-three.vercel.app/).
