@@ -39,6 +39,28 @@ try {
     await page.getByRole("spinbutton").nth(i).fill(["82", "71", "58"][i]);
   }
   await page.getByText("70.3%").waitFor();
+  await page.getByLabel("Admission district").selectOption("Colombo");
+  await page.getByLabel("Programme").selectOption("MEDICINE");
+  await page.getByLabel("Official Z-score").fill("1.8000");
+  const cards = page.locator(".uni-card");
+  assert.equal(await cards.count(), 6);
+  assert.match(await cards.first().innerText(), /1.8831/);
+  assert.match(await cards.first().innerText(), /0.0831/);
+  await cards.first().scrollIntoViewIfNeeded();
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll(".uni-card img")].some(
+      (x) => x.naturalWidth > 0,
+    ),
+  );
+  assert(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
+  await page.getByText(/Show more/).click();
+  assert.equal(await cards.count(), 11);
+  await page.getByLabel("Official Z-score").fill("2.2721");
+  assert.match(await cards.last().innerText(), /At cutoff/);
   await Promise.all([page.waitForEvent("download"), click("Download card")]);
   await click("Save result");
   await page.getByText("Personal best").waitFor();

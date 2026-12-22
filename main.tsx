@@ -1,3 +1,4 @@
+import { University } from "./University";
 import { SubjectInput } from "./SubjectInput";
 import {
   identity,
@@ -428,6 +429,9 @@ function App() {
                   </button>
                 </aside>
               </div>
+              {ok && rows.length === 3 && (
+                <University rows={rows} stream={stream} lang={lang} />
+              )}
             </>
           ) : page === 1 ? (
             history.length ? (

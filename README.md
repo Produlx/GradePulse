@@ -34,3 +34,9 @@ The 64 entries follow the [Department of Examinations 2026 amended timetable](ht
 On each page load, /api/streams checks the [Department statistics index](https://www.doenets.lk/statistics). The Vercel function reuses a parsed report while its URL and revision are unchanged. A readable annual A/L performance table is required. Newly identified streams appear in English and are cached locally. The broader Science and Technology shortcuts remain available. Run on Vercel for the live API. Static previews use the offline fallback.
 
 Subject warnings compare known names against curated suggestion groups. They do not determine exam or university eligibility. Technology elective guidance uses the [UGC 2025/26 handbook, sections 2.2.5 and 2.2.6](https://www.ugc.ac.lk/downloads/admissions/Handbook_2025_26/student_handbook_english.pdf#page=84). New stream names have no subject restrictions until subject mappings are added.
+
+## University comparisons
+
+Enter three subjects and marks, choose the admission district and review the suggested programme or select another. The historical gap is measured in Z-score points. The app does not infer a Z-score or confirm admission. No marks or district are sent to a prediction service.
+
+Source: [UGC minimum Z-scores 2025/26](https://www.ugc.ac.lk/downloads/admissions/cutoff_2026/COP_2025_2026-ENGLISH_Final.pdf). Numeric cells extracted from the PDF, with NQC stored as null. Programme labels, campuses and practical/aptitude flags adapted from [Hirantha Sandaruwan](https://github.com/HiranthaSandaruwan/sri-lanka-university-cutoff-marks) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), reshaped for local comparisons. The snapshot covers 25 districts and 260 entries. Update cutoffs.json for future intakes. Commons thumbnails are displayed cropped with author and license links on each photo. Illustrations stand in for missing or offline photos.
