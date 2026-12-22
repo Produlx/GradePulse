@@ -1,3 +1,5 @@
+import { model, plan } from "./estimate";
+import { estimateLabels } from "./estimateLabels";
 import { useState } from "react";
 import { GraduationCap } from "lucide-react";
 import {
@@ -109,7 +111,13 @@ export function University({
   const valid =
     /^[+-]?(?:\d+(?:\.\d{0,4})?|\.\d{1,4})$/.test(raw.trim()) &&
     Number.isFinite(Number(raw));
-  const z = valid ? Number(raw) : null;
+  const e = estimateLabels[lang],
+    base = model(
+      codes,
+      rows.map((r) => Number(r.mark)),
+    ),
+    official = valid ? Number(raw) : null;
+  const z = official ?? base?.z ?? null;
   const results = rows.map((r) => grade(+r.mark)).join(" · ");
   const nonMain = codes.some((c) => c === "12" || c === "13");
   return (
@@ -182,7 +190,33 @@ export function University({
               />
             </label>
           </div>
-          {z === null && <p role="status">{raw ? t[19] : t[13]}</p>}
+          {raw && !valid && <p role="alert">{t[19]}</p>}
+          <div className="prediction">
+            {base ? (
+              <div className="pred-number">
+                {e[0]} <b>≈ {base.z.toFixed(2)}</b>
+              </div>
+            ) : (
+              !valid && <p>{e[8]}</p>
+            )}
+            {valid && (
+              <strong>
+                {t[21]} · {Number(raw).toFixed(4)}
+              </strong>
+            )}
+            <p>{e[1]}</p>
+            <details>
+              <summary>{e[5]}</summary>
+              <p>{e[6]}</p>
+              <a
+                href="https://www.doenets.lk/images/resources/STAT/2025ALPOCFinal%20%20EDIT_1775557559480.pdf#page=25"
+                target="_blank"
+                rel="noreferrer"
+              >
+                {e[7]} ↗
+              </a>
+            </details>
+          </div>
           <p>{t[14]}</p>
           <p>
             {
@@ -225,6 +259,7 @@ export function University({
               </p>
               <div className="uni-grid">
                 {list.slice(0, limit).map((c) => {
+                  const target = plan(base, c.score, official);
                   const delta = z === null ? null : difference(c.score, z);
                   return (
                     <article className="uni-card" key={c.uni + c.title}>
@@ -244,13 +279,52 @@ export function University({
                         </div>
                         {z !== null && (
                           <div>
-                            {t[21]} · {z.toFixed(4)}
+                            {valid ? t[21] : e[0]} ·{" "}
+                            {valid ? z.toFixed(4) : "≈ " + z.toFixed(2)}
                           </div>
                         )}
                         {delta !== null && (
                           <div className={delta > 0 ? "delta below" : "delta"}>
-                            {delta > 0 ? t[7] : delta < 0 ? t[8] : t[9]}{" "}
-                            <b>{Math.abs(delta).toFixed(4)}</b>
+                            {delta > 0
+                              ? valid
+                                ? t[7]
+                                : e[10]
+                              : delta < 0
+                                ? valid
+                                  ? t[8]
+                                  : e[11]
+                                : t[9]}{" "}
+                            <b>
+                              {valid
+                                ? Math.abs(delta).toFixed(4)
+                                : "≈ " + Math.abs(delta).toFixed(3)}
+                            </b>
+                          </div>
+                        )}
+                        {base && (
+                          <div className="marks-plan">
+                            {!target ? (
+                              e[4]
+                            ) : target.total === 0 ? (
+                              e[3]
+                            ) : (
+                              <>
+                                <div>
+                                  {e[2]} <b>+{target.total}</b>
+                                </div>
+                                <div className="mt-2">{e[9]}</div>
+                                {rows.map((r, i) => (
+                                  <div key={r.name} className="plan-row">
+                                    <span>{r.name}</span>
+                                    <span>
+                                      {r.mark} →{" "}
+                                      {Number(r.mark) + target.extra[i]}{" "}
+                                      <b>(+{target.extra[i]})</b>
+                                    </span>
+                                  </div>
+                                ))}
+                              </>
+                            )}
                           </div>
                         )}
                       </div>

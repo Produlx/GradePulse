@@ -41,6 +41,11 @@ try {
   await page.getByText("70.3%").waitFor();
   await page.getByLabel("Admission district").selectOption("Colombo");
   await page.getByLabel("Programme").selectOption("MEDICINE");
+  await page.locator(".pred-number").waitFor();
+  assert.match(
+    await page.locator(".marks-plan").first().innerText(),
+    /extra marks/,
+  );
   await page.getByLabel("Official Z-score").fill("1.8000");
   const cards = page.locator(".uni-card");
   assert.equal(await cards.count(), 6);

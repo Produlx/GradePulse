@@ -37,6 +37,13 @@ Subject warnings compare known names against curated suggestion groups. They do 
 
 ## University comparisons
 
-Enter three subjects and marks, choose the admission district and review the suggested programme or select another. The historical gap is measured in Z-score points. The app does not infer a Z-score or confirm admission. No marks or district are sent to a prediction service.
+Enter three subjects and marks, choose the admission district and review the suggested programme or select another. The historical gap is measured in Z-score points. GradePulse estimates a Z-score for supported subjects unless an official score is entered. Admission is not guaranteed. No marks or district are sent to a prediction service.
 
 Source: [UGC minimum Z-scores 2025/26](https://www.ugc.ac.lk/downloads/admissions/cutoff_2026/COP_2025_2026-ENGLISH_Final.pdf). Numeric cells extracted from the PDF, with NQC stored as null. Programme labels, campuses and practical/aptitude flags adapted from [Hirantha Sandaruwan](https://github.com/HiranthaSandaruwan/sri-lanka-university-cutoff-marks) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), reshaped for local comparisons. The snapshot covers 25 districts and 260 entries. Update cutoffs.json for future intakes. Commons thumbnails are displayed cropped with author and license links on each photo. Illustrations stand in for missing or offline photos.
+
+
+## Estimated Z-scores and study targets
+
+[Department of Examinations 2025 Table 14](https://www.doenets.lk/images/resources/STAT/2025ALPOCFinal%20%20EDIT_1775557559480.pdf#page=25) provides subject counts by grade. grades2025.json stores counts in W, S, C, B, A order. Each band is modeled as a discrete uniform distribution of whole marks. GradePulse estimates each subject mean and population standard deviation, then averages the three standardized marks. Only distinct main subjects with at least 100 candidates are modeled. This sample floor is a product choice. Grade counts cannot recover the actual distribution, particularly in the tails. Estimates have not been calibrated against individual official results.
+
+Each card gives one balanced whole-mark scenario using the previous cutoff. First bring all subjects to 35, then share increases across subjects up to 100, prioritizing the largest modeled gain when tied. An official Z-score replaces the starting estimate, but the estimated gains still use historical data. Programme-specific grade requirements, attempts and future changes are not modeled.
