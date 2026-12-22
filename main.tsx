@@ -1,3 +1,4 @@
+import { Winter } from "./Winter";
 import { Profile } from "./Profile";
 import { CloudFriend, Greeting } from "./CloudFriend";
 import { Trends, words } from "./Progress";
@@ -286,6 +287,7 @@ function App() {
           </div>
         </div>
       </header>
+      <Winter />
       <main className="wrap">
         <nav>
           {[Calculator, ChartSpline, Timer].map((Icon, i) => (

@@ -1,0 +1,188 @@
+.app:has(.winter) {
+  position: relative;
+  padding-bottom: 50px;
+}
+.winter {
+  pointer-events: none;
+  user-select: none;
+  --snow: #fff;
+  --drift: #d5e1fc;
+  --pine: #397c83;
+  --pine2: #348f88;
+  --flake: #a2b9ee;
+}
+.dark .winter {
+  --snow: #c7d6f8;
+  --drift: #7383b6;
+  --pine: #235266;
+  --pine2: #28756e;
+  --flake: #e7efff;
+}
+.flurries,
+.banks {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: -1;
+}
+.flurries i {
+  position: absolute;
+  top: -14px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--snow);
+  box-shadow:
+    0 0 3px var(--flake),
+    inset 0 0 2px var(--flake);
+  opacity: 0.8;
+  animation: fall linear infinite;
+}
+@keyframes fall {
+  0% {
+    transform: translate(0, -10px);
+  }
+  35% {
+    transform: translate(22px, 36vh);
+  }
+  70% {
+    transform: translate(-12px, 72vh);
+  }
+  100% {
+    transform: translate(15px, 110vh);
+  }
+}
+.flight {
+  position: relative;
+  overflow: hidden;
+  height: 62px;
+}
+.flight > div {
+  position: absolute;
+  width: clamp(128px, 22vw, 182px);
+  animation: ride linear both;
+}
+.sleigh {
+  display: block;
+  width: 100%;
+  animation: bob 2.3s ease-in-out infinite alternate;
+}
+.hooves {
+  transform-origin: 24px 42px;
+  animation: trot 0.55s ease-in-out infinite alternate;
+}
+@keyframes ride {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(105vw);
+  }
+}
+@keyframes bob {
+  from {
+    transform: translateY(3px) rotate(-1deg);
+  }
+  to {
+    transform: translateY(0) rotate(1deg);
+  }
+}
+@keyframes trot {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(8deg);
+  }
+}
+.app:has(.flight) nav {
+  margin-top: 8px;
+}
+.app:has(.flight) .sky .east {
+  top: 235px;
+}
+.banks {
+  top: auto;
+  height: clamp(78px, 10vw, 155px);
+}
+.banks > svg {
+  position: absolute;
+  bottom: 0;
+  height: 100%;
+  width: 100%;
+  display: block;
+}
+.banks .grove {
+  width: auto;
+  bottom: 8px;
+  height: 91%;
+  left: 0;
+}
+.banks .right {
+  left: auto;
+  right: 0;
+  transform: scaleX(-1);
+}
+.banks .baubles {
+  animation: glow 3s ease-in-out infinite alternate;
+}
+@keyframes glow {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (max-width: 1240px) {
+  .banks {
+    position: absolute;
+    z-index: 0;
+    height: 86px;
+  }
+  .banks .grove {
+    height: 78%;
+  }
+}
+@media (max-width: 760px) {
+  .flight {
+    height: 54px;
+  }
+  .flurries i:nth-child(3n) {
+    display: none;
+  }
+  .app:has(.flight) .sky .east {
+    top: 226px;
+  }
+  .banks {
+    height: 72px;
+  }
+  .banks .grove {
+    height: 80%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flight,
+  .flurries {
+    display: none;
+  }
+  .banks .baubles {
+    animation: none;
+  }
+}
+@media (min-width: 761px) {
+  .app:has(.flight) .sky .east {
+    top: 157px;
+    width: 86px;
+    right: 3%;
+  }
+}
+@media (max-width: 760px) {
+  .app:has(.flight) .sky .east {
+    top: 288px;
+    width: 50px;
+    right: 6%;
+  }
+  .winter .flurries i {
+    opacity: 0.48;
+  }
+}
