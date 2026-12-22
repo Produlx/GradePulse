@@ -120,7 +120,7 @@ function App() {
     remember("exam", exam);
   }, [lang, dark, exam]);
   const [user, U] = useState(""),
-    [google, G] = useState(false),
+    [google, G] = useState<boolean | null>(null),
     [prompting, Q] = useState<Result | null | false>(false),
     [weekly, W] = useState(false);
   const w = words[lang];
@@ -299,6 +299,8 @@ function App() {
             <button
               onClick={() => {
                 Q(null);
+                if (google !== false) return;
+                G(null);
                 googleAvailable()
                   .then(G)
                   .catch(() => G(false));
@@ -344,14 +346,24 @@ function App() {
             >
               Privacy
             </a>
-            {google ? (
+            {google === null ? (
+              <p role="status">
+                {
+                  [
+                    "Connecting to Google…",
+                    "Google වෙත සම්බන්ධ වෙමින්…",
+                    "Google உடன் இணைக்கிறது…",
+                  ][lang]
+                }
+              </p>
+            ) : google ? (
               <button className="primary" onClick={enter}>
                 {w[1]}
               </button>
             ) : (
               <p>{w[3]}</p>
             )}
-            {prompting && !google && (
+            {prompting && google === false && (
               <button
                 onClick={() => {
                   save([prompting, ...history]);
