@@ -1,14 +1,25 @@
 import { latest, parseStreams } from "../report.js";
 import { extractText } from "unpdf";
 let cached;
-async function read(url) {
+async function read(url, limit = 5 * 1024 * 1024) {
   const res = await fetch(url, {
     redirect: "error",
     cache: "no-store",
     signal: AbortSignal.timeout(9000),
   });
   if (!res.ok) throw Error("Report server " + res.status);
-  return res;
+  let bytes = 0;
+  return new Response(
+    res.body.pipeThrough(
+      new TransformStream({
+        transform(chunk, controller) {
+          bytes += chunk.byteLength;
+          if (bytes > limit) throw Error("Report size limit exceeded");
+          controller.enqueue(chunk);
+        },
+      }),
+    ),
+  );
 }
 export async function check() {
   const index = await (
@@ -19,7 +30,7 @@ export async function check() {
   const report = latest(index.resources);
   const key = JSON.stringify(report);
   if (cached?.key !== key) {
-    const pdf = await read(report.url);
+    const pdf = await read(report.url, 32 * 1024 * 1024);
     const { text } = await extractText(new Uint8Array(await pdf.arrayBuffer()));
     cached = { key, data: { ...report, names: parseStreams(text) } };
   }
@@ -27,6 +38,10 @@ export async function check() {
 }
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "private, no-store");
+  if (req.method !== "GET") {
+    res.setHeader("Allow", "GET");
+    return res.status(405).end();
+  }
   try {
     res.status(200).json(await check());
   } catch (e) {

@@ -756,8 +756,16 @@ function App() {
             </div>
           )}
         </motion.div>
-        <footer className="mt-8 text-center text-sm underline">
-          <a href="/privacy.html">GradePulse · Privacy</a>
+        <footer className="mt-8 text-center text-sm">
+          <a className="underline" href="/privacy.html">
+            GradePulse · Privacy
+          </a>
+          <p className="mt-2">
+            © {new Date().getFullYear()} GradePulse. All rights reserved.
+          </p>
+          <p className="mt-1">
+            Powered by <strong>Dulsath Withanage</strong>
+          </p>
         </footer>
       </main>
     </div>
