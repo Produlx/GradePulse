@@ -37,15 +37,38 @@ try {
           ),
         ),
       );
+      const before = await p.evaluate(() => scrollY);
       await p.touchscreen.tap(width === 375 ? width / 2 : 65, 795);
       const c = p.locator(".gift-run canvas");
       await c.waitFor();
-      await p.waitForTimeout(2190);
-      if (width === 375) await c.tap();
+      await p.waitForTimeout(1200);
+      if (
+        !(await p.evaluate(
+          (y) =>
+            scrollY > y &&
+            !document.querySelector("dialog[open]") &&
+            document.querySelector(".gift-run").offsetWidth ===
+              document.documentElement.clientWidth,
+          before,
+        ))
+      )
+        throw Error("Expected inline full-width game after scrolling");
+      await p.waitForFunction(() => {
+        const c = document.querySelector(".gift-run canvas");
+        const data = c.getContext("2d").getImageData(312, 408, 34, 1).data;
+        return data.some(
+          (v, i) => i % 4 === 0 && v === 112 && data[i + 1] === 60,
+        );
+      });
+      if (width === 375) await p.touchscreen.tap(170,640);
       else await p.keyboard.press("Space");
       const again = p.locator("#jump-tip button");
       await again.waitFor({ timeout: 8500 });
       console.log(width, await p.locator("#jump-tip").innerText());
+      if (
+        !(await again.evaluate((b) => b.parentElement.innerText.includes("3")))
+      )
+        throw Error("Jump failed");
       await again.click();
       await p.keyboard.press("Escape");
       await c.waitFor({ state: "detached" });
@@ -55,3 +78,4 @@ try {
   await b.close();
   server?.httpServer.close();
 }
+

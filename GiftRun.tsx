@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import { startRun, step, jump } from "./runner";
@@ -10,7 +11,7 @@ export const titles = [
 ];
 const key = "gradepulse.gifts";
 export function GiftRun({ lang, exit }: { lang: number; exit: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null),
+  const ref = useRef<HTMLDivElement>(null),
     track = useRef<HTMLCanvasElement>(null);
   const reduced = useReducedMotion();
   const [best, save] = useState(() => {
@@ -25,19 +26,25 @@ export function GiftRun({ lang, exit }: { lang: number; exit: () => void }) {
     [round, restart] = useState(0);
   const run = useRef(startRun());
   useEffect(() => {
-    const dialog = ref.current!,
-      y = window.scrollY;
-    window.scrollBy({ top: 105, behavior: reduced ? "instant" : "smooth" });
-    dialog.showModal();
+    const y = window.scrollY;
+    const frame = requestAnimationFrame(() =>
+      ref.current?.scrollIntoView({
+        block: "end",
+        behavior: reduced ? "instant" : "smooth",
+      }),
+    );
     return () => {
-      dialog.close();
+      cancelAnimationFrame(frame);
+      document
+        .querySelector<HTMLElement>(".banks")
+        ?.focus({ preventScroll: true });
       window.scrollTo({ top: y, behavior: "instant" });
     };
   }, [reduced]);
   useEffect(() => {
     const el = track.current!,
       c = el.getContext("2d")!;
-    const w = Math.max(420, Math.min(940, window.innerWidth - 30));
+    const w = Math.max(420, Math.min(1100, el.clientWidth));
     el.width = w * 2;
     el.height = 500;
     c.setTransform(2, 0, 0, 2, 0, 0);
@@ -46,8 +53,13 @@ export function GiftRun({ lang, exit }: { lang: number; exit: () => void }) {
     count(0);
     el.focus({ preventScroll: true });
     let id = 0,
-      last = performance.now() + 450;
+      last = performance.now() + (round || reduced ? 450 : 950);
     function tick(now: number) {
+      if (el.getBoundingClientRect().bottom > window.innerHeight + 15) {
+        last = Math.max(last, now);
+        id = requestAnimationFrame(tick);
+        return;
+      }
       if (now > last) {
         const prev = r.score;
         let dt = Math.min(0.05, (now - last) / 1000);
@@ -73,13 +85,15 @@ export function GiftRun({ lang, exit }: { lang: number; exit: () => void }) {
     tick(performance.now());
     return () => cancelAnimationFrame(id);
   }, [round, reduced]);
-  return (
-    <dialog
+  return createPortal(
+    <div
+      role="region"
       ref={ref}
       className="gift-run"
       aria-label={titles[lang]}
-      onCancel={exit}
+
       onKeyDown={(e) => {
+        if (e.key === "Escape") exit();
         if (
           !out &&
           (e.key === "ArrowUp" || e.key === " ") &&
@@ -123,6 +137,7 @@ export function GiftRun({ lang, exit }: { lang: number; exit: () => void }) {
           ][lang]
         )}
       </div>
-    </dialog>
+    </div>,
+    document.body,
   );
 }
